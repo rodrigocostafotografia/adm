@@ -5315,15 +5315,82 @@ CREATE POLICY "Acesso público via token" ON public.questionarios_ia
 
         // ==================== PÁGINA HTML DO CLIENTE ====================
         let paginaClienteFile = null, paginaClienteAtual = null, paginaClienteId = null;
+        let paginaPreviewBlobUrl = null;
         const PAGINA_BUCKET = 'paginas-clientes';
         function paginaPath(id){ return `clientes/${id}/pagina.html`; }
         function paginaError(msg=''){ const e=document.getElementById('paginaError'); if(e){e.textContent=msg;e.style.display=msg?'block':'none';} }
-        function paginaPreview(url){ const c=document.getElementById('paginaPreviewContainer'), f=document.getElementById('paginaPreviewIframe'), b=document.getElementById('paginaStatusBadge'); if(f) f.src=url||'about:blank'; if(c)c.style.display=url?'block':'none'; if(b)b.style.display=url?'inline':'none'; window._paginaViewerUrl=url||null; }
-        function resetPaginaState(){ paginaClienteFile=null;paginaClienteAtual=null;paginaClienteId=null;window._paginaRemovida=false;paginaPreview(null);paginaError(''); }
-        function handlePaginaFile(file){ if(!file)return; const ext=(file.name.split('.').pop()||'').toLowerCase(); if(!['html','htm'].includes(ext)){paginaError('Formato inválido. Envie apenas .html ou .htm.');return;} if(file.size>30*1024*1024){paginaError('Arquivo muito grande. Máximo 30 MB.');return;} paginaError('');paginaClienteFile=file;window._paginaRemovida=false; const u=URL.createObjectURL(file);paginaPreview(u); }
+        function paginaPreview(url){
+            const c=document.getElementById('paginaPreviewContainer');
+            const f=document.getElementById('paginaPreviewIframe');
+            const b=document.getElementById('paginaStatusBadge');
+            if(f) f.src=url||'about:blank';
+            if(c) c.style.display=url?'block':'none';
+            if(b) b.style.display=url?'inline':'none';
+            window._paginaViewerUrl=url||null;
+        }
+        function liberarPaginaPreviewBlob(){
+            if(paginaPreviewBlobUrl){
+                try { URL.revokeObjectURL(paginaPreviewBlobUrl); } catch(e) {}
+                paginaPreviewBlobUrl=null;
+            }
+        }
+        async function paginaPreviewBlob(blob){
+            liberarPaginaPreviewBlob();
+            paginaPreviewBlobUrl = URL.createObjectURL(new Blob([blob], { type:'text/html;charset=utf-8' }));
+            paginaPreview(paginaPreviewBlobUrl);
+        }
+        async function paginaPreviewFromRemote(){
+            if(!paginaClienteId) { paginaPreview(paginaClienteAtual); return; }
+            paginaError('');
+            try{
+                const { data, error } = await supabaseClient.storage.from(PAGINA_BUCKET).download(paginaPath(paginaClienteId));
+                if(error) throw error;
+                await paginaPreviewBlob(data);
+            }catch(e){
+                console.error('Erro ao carregar preview da página:', e);
+                paginaError('Não foi possível carregar a pré-visualização da página HTML.');
+                paginaPreview(null);
+            }
+        }
+        function resetPaginaState(){
+            liberarPaginaPreviewBlob();
+            paginaClienteFile=null;paginaClienteAtual=null;paginaClienteId=null;window._paginaRemovida=false;paginaPreview(null);paginaError('');
+        }
+        function handlePaginaFile(file){
+            if(!file)return;
+            const ext=(file.name.split('.').pop()||'').toLowerCase();
+            if(!['html','htm'].includes(ext)){paginaError('Formato inválido. Envie apenas .html ou .htm.');return;}
+            if(file.size>30*1024*1024){paginaError('Arquivo muito grande. Máximo 30 MB.');return;}
+            paginaError('');
+            paginaClienteFile=file;
+            window._paginaRemovida=false;
+            liberarPaginaPreviewBlob();
+            const u=URL.createObjectURL(new Blob([file], {type:'text/html;charset=utf-8'}));
+            paginaPreviewBlobUrl=u;
+            paginaPreview(u);
+        }
         function setupPaginaDropArea(){ const d=document.getElementById('paginaDropArea'),i=document.getElementById('paginaFileInput'); if(!d||!i||d.dataset.ready)return;d.dataset.ready='1';d.onclick=()=>i.click();['dragenter','dragover'].forEach(ev=>d.addEventListener(ev,e=>{e.preventDefault();d.style.background='rgba(0,217,255,.08)';}));['dragleave','drop'].forEach(ev=>d.addEventListener(ev,e=>{e.preventDefault();d.style.background='';}));d.addEventListener('drop',e=>handlePaginaFile(e.dataTransfer.files[0]));i.addEventListener('change',()=>{handlePaginaFile(i.files[0]);i.value='';}); }
         async function uploadPaginaCliente(id,file){ const path=paginaPath(id); const {data,error}=await supabaseClient.storage.from(PAGINA_BUCKET).upload(path,file,{upsert:true,contentType:'text/html',cacheControl:'3600'});if(error)throw error; const {data:pub}=supabaseClient.storage.from(PAGINA_BUCKET).getPublicUrl(data.path||path);return pub.publicUrl; }
-        async function processarPaginaCliente(id){ if(window._paginaRemovida){ const {error}=await supabaseClient.storage.from(PAGINA_BUCKET).remove([paginaPath(id)]); if(error && !/not found/i.test(error.message||'')) throw error; const {error:dbErr}=await supabaseClient.from('clientes').update({pagina:null}).eq('id',id);if(dbErr)throw dbErr;return;} if(paginaClienteFile){ const url=await uploadPaginaCliente(id,paginaClienteFile);const {error}=await supabaseClient.from('clientes').update({pagina:url}).eq('id',id);if(error)throw error;paginaClienteAtual=url;paginaClienteFile=null;paginaPreview(url);} }
+        async function processarPaginaCliente(id){
+            if(window._paginaRemovida){
+                const {error}=await supabaseClient.storage.from(PAGINA_BUCKET).remove([paginaPath(id)]);
+                if(error && !/not found/i.test(error.message||'')) throw error;
+                const {error:dbErr}=await supabaseClient.from('clientes').update({pagina:null}).eq('id',id);
+                if(dbErr)throw dbErr;
+                liberarPaginaPreviewBlob();
+                paginaPreview(null);
+                return;
+            }
+            if(paginaClienteFile){
+                const url=await uploadPaginaCliente(id,paginaClienteFile);
+                const {error}=await supabaseClient.from('clientes').update({pagina:url}).eq('id',id);
+                if(error)throw error;
+                paginaClienteAtual=url;
+                paginaClienteFile=null;
+                paginaClienteId=id;
+                await paginaPreviewFromRemote();
+            }
+        }
         window.replacePaginaCliente=()=>document.getElementById('paginaFileInput')?.click();
         window.removePaginaCliente=async()=>{if(!confirm('Deseja remover a página HTML vinculada a este cliente?'))return;paginaClienteFile=null;paginaClienteAtual=null;window._paginaRemovida=true;paginaPreview(null);};
         window.openPaginaViewer=()=>{const u=window._paginaViewerUrl||paginaClienteAtual;if(!u)return;let w=window.open(u,'_blank');if(!w)paginaError('Não foi possível abrir a visualização.');};
@@ -5370,7 +5437,11 @@ CREATE POLICY "Acesso público via token" ON public.questionarios_ia
             resetPaginaState();
             paginaClienteId = data.id;
             paginaClienteAtual = data.pagina || null;
-            paginaPreview(paginaClienteAtual);
+            if (paginaClienteAtual) {
+                paginaPreviewFromRemote();
+            } else {
+                paginaPreview(null);
+            }
             document.getElementById('clientId').value = data.id;
             document.getElementById('clientNome').value = data.nome;
             document.getElementById('clientCpf').value = data.cpf;
