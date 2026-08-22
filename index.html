@@ -952,6 +952,611 @@
 .aglink-s-expirado { background: rgba(255,51,102,.12); color: var(--danger);  border:1px solid rgba(255,51,102,.3); }
     </style>
     <!-- ══ FIM PARTE 1 ESTILOS ══ -->
+
+<style id="admin-layout-optimization-v1">
+/* ================================================================
+   ADMIN UI LAYOUT OPTIMIZATION — V1
+   Objetivo: melhorar shell, densidade, responsividade e acessibilidade
+   SEM alterar IDs, classes existentes, consultas, CRUD ou fluxos JS.
+   ================================================================ */
+:root {
+    --admin-sidebar-w: 232px;
+    --admin-content-gap: 28px;
+    --admin-radius: 14px;
+    --admin-border-strong: rgba(120, 130, 170, .24);
+    --admin-surface: rgba(18, 18, 26, .90);
+    --admin-surface-2: rgba(10, 10, 15, .72);
+}
+
+/* ---------- Shell ---------- */
+.header {
+    padding: 12px 0;
+    background: rgba(10, 10, 15, .88);
+    border-bottom-color: rgba(120, 130, 170, .18);
+    backdrop-filter: blur(16px) saturate(125%);
+    -webkit-backdrop-filter: blur(16px) saturate(125%);
+}
+
+.header-content {
+    max-width: none;
+    padding: 0 24px;
+    gap: 12px;
+}
+
+.logo {
+    font-size: 22px;
+    letter-spacing: -.2px;
+    white-space: nowrap;
+}
+
+.container {
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 24px 28px 64px;
+}
+
+/* ---------- Navegação lateral desktop ---------- */
+.nav-menu {
+    position: fixed;
+    z-index: 900;
+    top: 76px;
+    left: 16px;
+    bottom: 16px;
+    width: var(--admin-sidebar-w);
+    margin: 0;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    flex-wrap: nowrap;
+    gap: 6px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    background: linear-gradient(180deg, rgba(17,18,28,.96), rgba(10,10,15,.95));
+    border: 1px solid rgba(120,130,170,.18);
+    border-radius: 16px;
+    box-shadow: 0 18px 55px rgba(0,0,0,.32);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    scrollbar-width: thin;
+}
+
+.nav-menu::before {
+    content: 'Navegação';
+    display: block;
+    padding: 4px 10px 8px;
+    color: #636b82;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+}
+
+.nav-btn {
+    width: 100%;
+    min-height: 42px;
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 10px;
+    padding: 10px 12px;
+    border-color: transparent;
+    border-radius: 10px;
+    text-align: left;
+    white-space: nowrap;
+    font-size: 13.5px;
+    font-weight: 650;
+}
+
+.nav-btn i {
+    width: 18px;
+    min-width: 18px;
+    text-align: center;
+    opacity: .92;
+}
+
+.nav-btn:hover,
+.nav-btn.active {
+    transform: none;
+    background: rgba(0, 217, 255, .08);
+    border-color: rgba(0, 217, 255, .16);
+    box-shadow: inset 3px 0 0 var(--primary);
+}
+
+.nav-btn:focus-visible {
+    outline-offset: -2px;
+}
+
+/* Conteúdo passa a respeitar a navegação, sem alterar os IDs/fluxos dos módulos. */
+.section {
+    width: auto;
+    max-width: 1360px;
+    margin-left: calc(var(--admin-sidebar-w) + var(--admin-content-gap));
+}
+
+.section-title {
+    min-height: 34px;
+    margin: 2px 0 20px;
+    font-size: 24px;
+    line-height: 1.2;
+    letter-spacing: -.35px;
+    gap: 11px;
+}
+
+/* ---------- Superfícies / densidade ---------- */
+.glass-card {
+    background: var(--admin-surface);
+    border-color: var(--admin-border-strong);
+    border-radius: var(--admin-radius);
+    padding: 18px;
+    margin-bottom: 16px;
+    box-shadow: 0 10px 30px rgba(0,0,0,.18);
+    backdrop-filter: blur(14px) saturate(120%);
+    -webkit-backdrop-filter: blur(14px) saturate(120%);
+}
+
+.glass-card:hover {
+    border-color: rgba(130,140,180,.28);
+}
+
+.stats-grid {
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 14px;
+    margin-bottom: 22px;
+}
+
+.stat-card {
+    padding: 18px;
+    border-radius: 12px;
+    background: rgba(18,18,26,.82);
+    border-color: rgba(120,130,170,.20);
+}
+
+.stat-card h3 {
+    font-size: 28px;
+    line-height: 1.1;
+    margin-bottom: 4px;
+}
+
+.stat-card p {
+    font-size: 12px;
+}
+
+/* ---------- Controles ---------- */
+.btn {
+    min-height: 42px;
+    padding: 10px 16px;
+    border-radius: 9px;
+    font-size: 13.5px;
+    box-shadow: none;
+}
+
+.btn-sm {
+    min-height: 34px;
+    padding: 7px 11px;
+    font-size: 12px;
+}
+
+.form-group {
+    margin-bottom: 14px;
+}
+
+.form-el,
+.form-label {
+    font-size: 12px;
+    line-height: 1.35;
+}
+
+.form-control,
+.admin-login-input {
+    min-height: 44px;
+    padding: 10px 14px;
+    border-radius: 9px;
+    font-size: 14px;
+    border-color: rgba(120,130,170,.24);
+}
+
+textarea.form-control {
+    min-height: 92px;
+    resize: vertical;
+}
+
+/* ---------- Tabelas ---------- */
+.glass-card:has(> .table),
+.glass-card:has(> div > .table) {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+.table {
+    min-width: 760px;
+    font-size: 13px;
+}
+
+.table th {
+    padding: 11px 12px;
+    font-size: 11px;
+    letter-spacing: .02em;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.table td {
+    padding: 11px 12px;
+    vertical-align: middle;
+}
+
+.table tbody tr {
+    transition: background .15s ease;
+}
+
+/* ---------- Modais ---------- */
+.modal {
+    padding: 16px;
+    background: rgba(3,4,8,.78);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+}
+
+.modal.active {
+    padding: 24px 16px;
+}
+
+.modal-content {
+    max-width: 760px;
+    padding: 24px;
+    border-radius: 16px;
+    border-color: rgba(120,130,170,.25);
+    box-shadow: 0 24px 80px rgba(0,0,0,.40);
+}
+
+#clientModal .modal-content {
+    max-width: 1040px;
+}
+
+.modal-header {
+    margin-bottom: 18px;
+    padding-bottom: 12px;
+}
+
+.close-modal {
+    width: 40px;
+    min-width: 40px;
+    height: 40px;
+    min-height: 40px;
+    border-radius: 10px;
+}
+
+/* Cropper continua com seu próprio sistema dimensional; apenas melhora a caixa. */
+.img-editor-box {
+    border-color: rgba(120,130,170,.25);
+    box-shadow: 0 24px 80px rgba(0,0,0,.46);
+}
+
+/* ---------- Feedback de interação ---------- */
+button,
+a,
+input,
+select,
+textarea {
+    -webkit-tap-highlight-color: transparent;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+}
+
+.sync-status {
+    min-height: 36px;
+    padding: 7px 12px;
+}
+
+.toast {
+    max-width: min(460px, calc(100vw - 32px));
+    border-color: rgba(120,130,170,.24);
+    box-shadow: 0 16px 40px rgba(0,0,0,.32);
+}
+
+/* ---------- Áreas internas com grid inline: refluem sem mexer no JS ---------- */
+@media (max-width: 760px) {
+    .section [style*="grid-template-columns:1fr 1fr"],
+    .section [style*="grid-template-columns: 1fr 1fr"] {
+        grid-template-columns: 1fr !important;
+    }
+
+    #dashboard .glass-card > div[style*="minmax(220px"] {
+        grid-template-columns: 1fr !important;
+    }
+}
+
+/* ---------- Tablet/mobile: menu vira drawer ---------- */
+.admin-nav-toggle,
+.admin-nav-backdrop {
+    display: none;
+}
+
+@media (max-width: 1100px) {
+    :root {
+        --admin-content-gap: 18px;
+    }
+
+    .container {
+        padding: 20px 18px 52px;
+    }
+
+    .section {
+        margin-left: 0;
+        max-width: none;
+    }
+
+    .nav-menu {
+        top: 76px;
+        bottom: 12px;
+        left: 12px;
+        width: min(86vw, 290px);
+        transform: translateX(calc(-100% - 24px));
+        transition: transform .22s ease;
+        box-shadow: 0 24px 70px rgba(0,0,0,.52);
+    }
+
+    body.admin-nav-open .nav-menu {
+        transform: translateX(0);
+    }
+
+    .admin-nav-toggle {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 40px;
+        height: 40px;
+        min-height: 40px;
+        flex: 0 0 40px;
+        padding: 0;
+        border: 1px solid rgba(120,130,170,.25);
+        border-radius: 10px;
+        background: rgba(18,18,26,.75);
+        color: var(--light);
+        cursor: pointer;
+    }
+
+    .admin-nav-backdrop {
+        position: fixed;
+        inset: 0;
+        z-index: 850;
+        background: rgba(0,0,0,.42);
+        backdrop-filter: blur(2px);
+        -webkit-backdrop-filter: blur(2px);
+    }
+
+    body.admin-nav-open .admin-nav-backdrop {
+        display: block;
+    }
+
+    .header-content {
+        padding: 0 14px;
+    }
+
+    .logo {
+        font-size: 20px;
+    }
+}
+
+@media (max-width: 680px) {
+    .container {
+        padding: 16px 12px 42px;
+    }
+
+    .section-title {
+        margin-bottom: 16px;
+        font-size: 21px;
+    }
+
+    .glass-card {
+        padding: 14px;
+        border-radius: 12px;
+    }
+
+    .stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+    }
+
+    .stat-card {
+        padding: 14px;
+    }
+
+    .stat-card h3 {
+        font-size: 24px;
+    }
+
+    .btn {
+        min-height: 40px;
+        padding: 9px 13px;
+    }
+
+    .header-content {
+        gap: 7px;
+    }
+
+    .sync-status {
+        padding: 6px 9px;
+        min-height: 34px;
+    }
+
+    .sync-status span {
+        display: none;
+    }
+
+    .header-content > button:last-child {
+        width: 40px;
+        min-width: 40px;
+        height: 40px;
+        min-height: 40px;
+        padding: 0 !important;
+        justify-content: center;
+        font-size: 0 !important;
+    }
+
+    .header-content > button:last-child i {
+        font-size: 14px;
+    }
+
+    .modal.active {
+        padding: 10px;
+    }
+
+    .modal-content {
+        padding: 18px;
+        max-height: calc(100vh - 20px);
+    }
+
+    #clientModal .modal-content {
+        max-width: none;
+    }
+
+    .table {
+        min-width: 700px;
+    }
+}
+
+@media (max-width: 430px) {
+    .logo {
+        font-size: 18px;
+    }
+
+    .stats-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .section-title {
+        font-size: 20px;
+    }
+}
+
+/* ---------- Usuário opta por reduzir movimento ---------- */
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        scroll-behavior: auto !important;
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+    }
+}
+</style>
+
+<style id="adm-clientes-grade-fix">
+/* ================================================================
+   CORREÇÃO DA GRADE DE CLIENTES
+   A coluna AÇÕES permanece visível mesmo quando a tabela excede a
+   largura da viewport. Não altera IDs, classes ou handlers existentes.
+   ================================================================ */
+#clients .glass-card:has(> .table) {
+    position: relative;
+    overflow-x: auto;
+    overflow-y: visible;
+    scrollbar-gutter: stable;
+}
+
+#clients .table {
+    width: 100%;
+    min-width: 1080px;
+    table-layout: auto;
+}
+
+/* Dá espaço real para cada informação e evita que Ações seja esmagada. */
+#clients .table th:nth-child(1),
+#clients .table td:nth-child(1) { min-width: 190px; }
+#clients .table th:nth-child(2),
+#clients .table td:nth-child(2) { min-width: 125px; }
+#clients .table th:nth-child(3),
+#clients .table td:nth-child(3) { min-width: 135px; }
+#clients .table th:nth-child(4),
+#clients .table td:nth-child(4) { min-width: 125px; }
+#clients .table th:nth-child(5),
+#clients .table td:nth-child(5) { min-width: 170px; }
+#clients .table th:nth-child(6),
+#clients .table td:nth-child(6) { min-width: 125px; }
+#clients .table th:nth-child(7),
+#clients .table td:nth-child(7) { min-width: 95px; }
+#clients .table th:nth-child(8),
+#clients .table td:nth-child(8) { min-width: 135px; }
+#clients .table th:nth-child(9),
+#clients .table td:nth-child(9) { min-width: 135px; }
+
+/* AÇÕES: sempre presas ao lado direito da grade visível. */
+#clients .table th:last-child {
+    position: sticky;
+    right: 0;
+    z-index: 8;
+    min-width: 126px;
+    width: 126px;
+    text-align: center;
+    background: #151722;
+    box-shadow: -10px 0 18px -14px rgba(0,0,0,.95);
+}
+
+#clients .table td:last-child {
+    position: sticky;
+    right: 0;
+    z-index: 6;
+    min-width: 126px;
+    width: 126px;
+    text-align: center;
+    background: #11131c;
+    box-shadow: -10px 0 18px -14px rgba(0,0,0,.95);
+    white-space: nowrap;
+}
+
+#clients .table tbody tr:hover td:last-child {
+    background: #171a25;
+}
+
+#clients .table td:last-child .btn {
+    width: 36px;
+    min-width: 36px;
+    height: 34px;
+    min-height: 34px;
+    padding: 0;
+    justify-content: center;
+}
+
+/* Em telas pequenas, a tabela continua rolável, mas as ações nunca somem. */
+@media (max-width: 900px) {
+    #clients .table {
+        min-width: 1020px;
+    }
+
+    #clients .glass-card:has(> .table) {
+        padding-right: 8px;
+        padding-left: 8px;
+    }
+}
+
+/* Em celular, mantém a coluna fixa compacta para não roubar espaço útil. */
+@media (max-width: 600px) {
+    #clients .table th:last-child,
+    #clients .table td:last-child {
+        min-width: 116px;
+        width: 116px;
+    }
+
+    #clients .table td:last-child .btn {
+        width: 32px;
+        min-width: 32px;
+        height: 32px;
+        min-height: 32px;
+    }
+}
+</style>
+
 </head>
 <body>
     
@@ -13950,5 +14555,90 @@ IDENTIDADE FÍSICA — LEIA DA FOTO E PRESERVE EXATAMENTE:
 })();
 </script>
 
+
+<script id="admin-layout-optimization-js">
+(function () {
+    'use strict';
+
+    function initAdminResponsiveShell() {
+        const headerContent = document.querySelector('.header-content');
+        const nav = document.querySelector('.nav-menu');
+        if (!headerContent || !nav) return;
+
+        nav.setAttribute('role', 'navigation');
+        nav.setAttribute('aria-label', 'Navegação principal');
+
+        let toggle = document.getElementById('admin-nav-toggle');
+        if (!toggle) {
+            toggle = document.createElement('button');
+            toggle.type = 'button';
+            toggle.id = 'admin-nav-toggle';
+            toggle.className = 'admin-nav-toggle';
+            toggle.setAttribute('aria-controls', 'admin-nav-menu');
+            toggle.setAttribute('aria-expanded', 'false');
+            toggle.setAttribute('aria-label', 'Abrir menu de navegação');
+            toggle.innerHTML = '<i class="fas fa-bars" aria-hidden="true"></i>';
+            headerContent.insertBefore(toggle, headerContent.firstChild);
+        }
+        nav.id = 'admin-nav-menu';
+
+        let backdrop = document.getElementById('admin-nav-backdrop');
+        if (!backdrop) {
+            backdrop = document.createElement('div');
+            backdrop.id = 'admin-nav-backdrop';
+            backdrop.className = 'admin-nav-backdrop';
+            backdrop.setAttribute('aria-hidden', 'true');
+            document.body.appendChild(backdrop);
+        }
+
+        const isMobile = () => window.matchMedia('(max-width: 1100px)').matches;
+
+        const close = () => {
+            document.body.classList.remove('admin-nav-open');
+            toggle.setAttribute('aria-expanded', 'false');
+            toggle.setAttribute('aria-label', 'Abrir menu de navegação');
+            toggle.innerHTML = '<i class="fas fa-bars" aria-hidden="true"></i>';
+        };
+
+        const open = () => {
+            document.body.classList.add('admin-nav-open');
+            toggle.setAttribute('aria-expanded', 'true');
+            toggle.setAttribute('aria-label', 'Fechar menu de navegação');
+            toggle.innerHTML = '<i class="fas fa-times" aria-hidden="true"></i>';
+        };
+
+        toggle.addEventListener('click', () => {
+            if (document.body.classList.contains('admin-nav-open')) close();
+            else open();
+        });
+
+        backdrop.addEventListener('click', close);
+
+        nav.addEventListener('click', (event) => {
+            const target = event.target.closest('button.nav-btn, a.nav-btn');
+            if (target && isMobile()) setTimeout(close, 0);
+        });
+
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape' && document.body.classList.contains('admin-nav-open')) {
+                close();
+                toggle.focus();
+            }
+        });
+
+        window.addEventListener('resize', () => {
+            if (!isMobile()) close();
+        }, { passive: true });
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initAdminResponsiveShell, { once: true });
+    } else {
+        initAdminResponsiveShell();
+    }
+})();
+</script>
+
 </body>
 </html>
+
