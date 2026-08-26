@@ -1557,6 +1557,54 @@ textarea:focus-visible {
 }
 </style>
 
+
+<style id="landpage-admin-styles">
+/* ===== LANDPAGE / GERENCIADOR DE IMAGENS ===== */
+.landpage-toolbar {
+  display:flex; gap:10px; align-items:center; flex-wrap:wrap; justify-content:space-between;
+}
+.landpage-toolbar-left { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+.landpage-help { color:var(--gray); font-size:12px; line-height:1.55; }
+.landpage-slots {
+  display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:14px;
+}
+.landpage-slot-card {
+  position:relative; overflow:hidden; border:1px solid rgba(0,217,255,.18);
+  border-radius:14px; background:rgba(10,10,15,.55); transition:.2s ease;
+}
+.landpage-slot-card:hover { transform:translateY(-2px); border-color:rgba(0,217,255,.42); box-shadow:0 14px 35px rgba(0,0,0,.22); }
+.landpage-slot-image { width:100%; aspect-ratio:16/9; object-fit:cover; display:block; background:#090b11; }
+.landpage-slot-placeholder {
+  width:100%; aspect-ratio:16/9; display:flex; flex-direction:column; align-items:center; justify-content:center;
+  color:#556078; background:linear-gradient(135deg,rgba(0,217,255,.03),rgba(157,78,221,.05)); gap:8px;
+}
+.landpage-slot-body { padding:13px; }
+.landpage-slot-key { color:var(--primary); font-size:12px; font-weight:800; letter-spacing:.04em; word-break:break-word; }
+.landpage-slot-title { color:#fff; font-size:14px; font-weight:700; margin-top:5px; line-height:1.35; }
+.landpage-slot-meta { color:var(--gray); font-size:11px; margin-top:6px; line-height:1.45; }
+.landpage-slot-actions { display:flex; gap:7px; margin-top:11px; }
+.landpage-slot-actions .btn { flex:1; justify-content:center; }
+.landpage-empty { text-align:center; padding:45px 20px; color:var(--gray); }
+.landpage-drop {
+  border:2px dashed rgba(0,217,255,.28); border-radius:12px; padding:18px; text-align:center;
+  background:rgba(0,217,255,.035); cursor:pointer; transition:.2s ease;
+}
+.landpage-drop:hover,.landpage-drop.dragover { border-color:var(--primary); background:rgba(0,217,255,.08); }
+.landpage-preview {
+  margin-top:12px; display:none; border:1px solid var(--border); border-radius:10px; overflow:hidden; background:#08090d;
+}
+.landpage-preview img { width:100%; max-height:240px; object-fit:contain; display:block; }
+.landpage-grid2 { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.landpage-version { display:inline-flex; align-items:center; padding:3px 8px; border-radius:20px; font-size:10px; font-weight:800;
+  background:rgba(157,78,221,.12); color:#c08cff; border:1px solid rgba(157,78,221,.22); margin-left:6px; }
+.landpage-modal-wide { max-width:720px !important; }
+.landpage-sql {
+  background:rgba(0,0,0,.45); border:1px solid rgba(0,217,255,.16); border-radius:10px; padding:13px;
+  color:#a0e8ff; font:12px/1.55 Consolas,Monaco,monospace; overflow:auto; white-space:pre-wrap;
+}
+@media (max-width:680px){ .landpage-grid2{grid-template-columns:1fr;} .landpage-toolbar{align-items:stretch;} .landpage-toolbar-left{width:100%;} .landpage-toolbar-left .form-control{max-width:none !important;} }
+</style>
+
 </head>
 <body>
     
@@ -1654,6 +1702,11 @@ textarea:focus-visible {
             </button>
             <button class="nav-btn" onclick="showSection('leads_intel')" style="border-color: rgba(0,232,154,0.4); color: #00e89a;">
                 <i class="fas fa-chart-bar"></i> Leads Intel
+            </button>
+
+
+            <button class="nav-btn" id="nav-landpage" onclick="showSection('landpage')" style="border-color: rgba(0,217,255,0.55); color: var(--primary); background: rgba(0,217,255,0.06);">
+                <i class="fas fa-images"></i> LandPage
             </button>
 
             <button class="nav-btn" id="nav-ia-project" onclick="showSection('ia_project')" style="border-color: rgba(59,130,246,0.6); color: #3b82f6; position:relative; background: rgba(59,130,246,0.08); display:none;">
@@ -2537,9 +2590,120 @@ ALTER TABLE public.clientes
                 </table>
             </div>
         </div>
-    </div>
+
+
 
     </div>
+
+
+        <div id="landpage" class="section">
+            <h1 class="section-title">
+                <i class="fas fa-images" style="color:var(--primary);"></i> Gerenciar LandPage
+            </h1>
+
+            <div class="glass-card">
+                <div class="landpage-toolbar">
+                    <div class="landpage-toolbar-left">
+                        <button class="btn btn-primary" type="button" onclick="landPageOpenModal()">
+                            <i class="fas fa-plus"></i> Nova imagem
+                        </button>
+                        <button class="btn btn-secondary" type="button" onclick="landPageLoad(true)">
+                            <i class="fas fa-sync-alt"></i> Atualizar
+                        </button>
+                        <input id="landpage-search" class="form-control" type="search" placeholder="Buscar slot, título ou descrição..."
+                               style="max-width:320px;" oninput="landPageRenderFiltered()">
+                    </div>
+                    <div class="landpage-help">
+                        As fotos são enviadas para <strong>marketplace-fotos/landpage</strong>; depois o registro é salvo em <code>public.imagens_site</code> com a URL pública em <code>caminho_imagem</code>.
+                    </div>
+                </div>
+            </div>
+
+            <div class="glass-card">
+                <div style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:14px;">
+                    <div>
+                        <h3 style="font-size:15px;color:#fff;">Imagens cadastradas <span id="landpage-count" class="landpage-version">0</span></h3>
+                        <div class="landpage-help" style="margin-top:4px;">Cada <code>slot_key</code> é único. Editar o mesmo slot incrementa <code>versao</code>; trocar a foto substitui o arquivo anterior no Storage após o banco confirmar a alteração.</div>
+                    </div>
+                </div>
+                <div id="landpage-slots" class="landpage-slots">
+                    <div class="landpage-empty"><i class="fas fa-spinner fa-spin" style="font-size:24px;margin-bottom:10px;"></i><div>Carregando imagens...</div></div>
+                </div>
+            </div>
+
+            <div class="glass-card">
+                <h3 style="font-size:15px;color:var(--primary);margin-bottom:10px;"><i class="fas fa-database"></i> Estrutura da tabela</h3>
+                <div class="landpage-sql">public.imagens_site
+slot_key           → identificador único do espaço da LandPage
+caminho_imagem     → URL/caminho público do arquivo
+titulo             → título opcional
+descricao_alt      → texto ALT para acessibilidade/SEO
+link_redirect      → link opcional ao clicar na imagem
+versao             → incrementada nas atualizações
+created_at / updated_at → datas de controle</div>
+            </div>
+        </div>
+
+    </div>
+
+
+    <div id="landpageImageModal" class="modal" aria-hidden="true">
+        <div class="modal-content landpage-modal-wide">
+            <div class="modal-header">
+                <h2 id="landpageImageModalTitle"><i class="fas fa-image" style="color:var(--primary);"></i> Nova imagem da LandPage</h2>
+                <button class="close-modal" type="button" onclick="landPageCloseModal()" aria-label="Fechar"><i class="fas fa-times"></i></button>
+            </div>
+            <form id="landpageImageForm" onsubmit="event.preventDefault(); landPageSave();">
+                <input type="hidden" id="landpageEditId">
+                <input type="hidden" id="landpageEditVersion" value="1">
+
+                <div class="form-group">
+                    <label class="form-label" for="landpageSlotKey">Slot / identificação *</label>
+                    <input id="landpageSlotKey" class="form-control" required maxlength="120" placeholder="Ex.: hero_principal, galeria_01, depoimento_01">
+                    <div class="landpage-help" style="margin-top:5px;">Use um nome estável para o ponto da LandPage. Exemplos: <code>hero</code>, <code>banner_01</code>, <code>galeria_01</code>.</div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Foto da LandPage *</label>
+                    <input id="landpageImageFile" type="file" accept="image/*" hidden>
+                    <div id="landpageDrop" class="landpage-drop" onclick="document.getElementById('landpageImageFile').click()">
+                        <i class="fas fa-cloud-upload-alt" style="font-size:28px;color:var(--primary);margin-bottom:8px;"></i>
+                        <div style="font-weight:700;color:#fff;">Clique para escolher a foto ou arraste e solte aqui</div>
+                        <div class="landpage-help">JPG, PNG, WEBP, GIF ou AVIF · máximo 5 MB</div>
+                    </div>
+                    <div id="landpagePreview" class="landpage-preview"><img id="landpagePreviewImg" alt="Pré-visualização da imagem selecionada"></div>
+                    <div id="landpageCurrentImage" class="landpage-help" style="margin-top:8px;display:none;"></div>
+                </div>
+
+                <div class="landpage-grid2">
+                    <div class="form-group">
+                        <label class="form-label" for="landpageTitulo">Título</label>
+                        <input id="landpageTitulo" class="form-control" maxlength="180" placeholder="Ex.: Encontre seu pacote ideal">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="landpageAlt">Descrição ALT</label>
+                        <input id="landpageAlt" class="form-control" maxlength="240" placeholder="Descrição acessível da imagem">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="landpageRedirect">Link de redirecionamento</label>
+                    <input id="landpageRedirect" class="form-control" type="url" maxlength="500" placeholder="https://... (opcional)">
+                </div>
+
+                <div id="landpageSaveProgress" style="display:none;margin:12px 0;">
+                    <div style="height:7px;border-radius:8px;background:rgba(100,100,150,.2);overflow:hidden;"><div id="landpageSaveProgressBar" style="width:10%;height:100%;background:linear-gradient(90deg,var(--primary),var(--secondary));transition:width .2s;"></div></div>
+                    <div id="landpageSaveProgressText" class="landpage-help" style="margin-top:6px;">Preparando...</div>
+                </div>
+
+                <div style="display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;">
+                    <button type="button" class="btn btn-secondary" onclick="landPageCloseModal()"><i class="fas fa-times"></i> Cancelar</button>
+                    <button type="submit" class="btn btn-primary" id="landpageSaveBtn"><i class="fas fa-cloud-upload-alt"></i> Salvar imagem</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <div id="clientModal" class="modal">
         <div class="modal-content">
             <div class="modal-header">
@@ -4458,6 +4622,9 @@ CREATE POLICY "Acesso público via token" ON public.questionarios_ia
             // Carregar marketplace — embutido aqui para evitar quebra de cadeia de hooks
             if (id === 'marketplace' && typeof mkpLoadAll === 'function') {
                 mkpLoadAll();
+            }
+            if (id === 'landpage' && typeof landPageLoad === 'function') {
+                landPageLoad(false);
             }
         }
 
@@ -14636,6 +14803,725 @@ IDENTIDADE FÍSICA — LEIA DA FOTO E PRESERVE EXATAMENTE:
     } else {
         initAdminResponsiveShell();
     }
+})();
+</script>
+
+
+
+<script id="landpage-admin-script">
+(function(){
+  'use strict';
+
+  /*
+   * LANDPAGE IMAGE MANAGER
+   * Tabela: public.imagens_site
+   * Storage: marketplace-fotos / landpage/<slot_key>/...
+   *
+   * Fluxo:
+   * 1) valida o slot e a imagem;
+   * 2) verifica se o slot já existe;
+   * 3) faz upload do novo arquivo quando informado;
+   * 4) grava/atualiza a linha na tabela;
+   * 5) incrementa "versao" em toda atualização;
+   * 6) após confirmar o banco, remove o arquivo antigo quando ele
+   *    pertence ao bucket controlado por este módulo.
+   */
+
+  const TABLE = 'imagens_site';
+  const BUCKET = 'marketplace-fotos';
+  const PREFIX = 'landpage';
+  const MAX_FILE_SIZE = 5 * 1024 * 1024;
+  const ALLOWED_TYPES = new Set(['image/jpeg','image/png','image/webp','image/gif','image/avif']);
+  const ALLOWED_EXT = new Set(['jpg','jpeg','png','webp','gif','avif']);
+
+  let cache = [];
+  let currentObjectUrl = null;
+
+  const $ = (id) => document.getElementById(id);
+
+  const esc = (v) => String(v ?? '').replace(/[&<>"']/g, c => ({
+    '&':'&amp;',
+    '<':'&lt;',
+    '>':'&gt;',
+    '"':'&quot;',
+    "'":'&#039;'
+  }[c]));
+
+  const normSlot = (v) => String(v || '')
+    .trim()
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g,'')
+    .replace(/\s+/g,'_')
+    .replace(/[^a-z0-9_\-]/g,'')
+    .replace(/^[_\-]+|[_\-]+$/g,'');
+
+  function getClient(){
+    if (window.supabaseClient) return window.supabaseClient;
+    if (typeof supabaseClient !== 'undefined') return supabaseClient;
+    throw new Error('Conexão com o Supabase não está disponível.');
+  }
+
+  function setProgress(pct, text){
+    const wrap = $('landpageSaveProgress');
+    const bar = $('landpageSaveProgressBar');
+    const label = $('landpageSaveProgressText');
+    if (wrap) wrap.style.display = 'block';
+    if (bar) bar.style.width = Math.max(0, Math.min(100, pct)) + '%';
+    if (label) label.textContent = text || '';
+  }
+
+  function hideProgress(){
+    if ($('landpageSaveProgress')) $('landpageSaveProgress').style.display = 'none';
+  }
+
+  function toast(message, type='info'){
+    if (typeof window.showToast === 'function') {
+      window.showToast(message, type);
+      return;
+    }
+    console.log(`[LandPage/${type}] ${message}`);
+  }
+
+  function resetPreview(){
+    if (currentObjectUrl) {
+      URL.revokeObjectURL(currentObjectUrl);
+      currentObjectUrl = null;
+    }
+    const preview = $('landpagePreview');
+    const img = $('landpagePreviewImg');
+    if (preview) preview.style.display = 'none';
+    if (img) img.removeAttribute('src');
+  }
+
+  function clearFileInput(){
+    const input = $('landpageImageFile');
+    if (input) input.value = '';
+  }
+
+  function validateFile(file){
+    if (!file) return { ok: true };
+
+    const ext = (file.name.split('.').pop() || '').toLowerCase();
+
+    if (!ALLOWED_TYPES.has(file.type) && !ALLOWED_EXT.has(ext)) {
+      return { ok:false, message:'Formato inválido. Use JPG, PNG, WEBP, GIF ou AVIF.' };
+    }
+
+    if (file.size > MAX_FILE_SIZE) {
+      return { ok:false, message:'A imagem excede o limite de 5 MB.' };
+    }
+
+    return { ok:true };
+  }
+
+  function previewFile(file){
+    const result = validateFile(file);
+    if (!result.ok) {
+      clearFileInput();
+      resetPreview();
+      toast(result.message, 'warning');
+      return false;
+    }
+
+    if (!file) {
+      resetPreview();
+      return false;
+    }
+
+    if (currentObjectUrl) URL.revokeObjectURL(currentObjectUrl);
+    currentObjectUrl = URL.createObjectURL(file);
+
+    const img = $('landpagePreviewImg');
+    const preview = $('landpagePreview');
+
+    if (img) {
+      img.src = currentObjectUrl;
+      img.alt = 'Pré-visualização da imagem selecionada';
+    }
+    if (preview) preview.style.display = 'block';
+
+    return true;
+  }
+
+  function resetModalFields(){
+    $('landpageEditId').value = '';
+    $('landpageEditVersion').value = '1';
+    $('landpageSlotKey').value = '';
+    $('landpageTitulo').value = '';
+    $('landpageAlt').value = '';
+    $('landpageRedirect').value = '';
+    clearFileInput();
+    resetPreview();
+
+    const current = $('landpageCurrentImage');
+    if (current) {
+      current.style.display = 'none';
+      current.innerHTML = '';
+    }
+
+    hideProgress();
+  }
+
+  window.landPageOpenModal = function(item){
+    const modal = $('landpageImageModal');
+    if (!modal) return;
+
+    resetModalFields();
+
+    const isEdit = !!item;
+
+    $('landpageEditId').value = item?.id || '';
+    $('landpageEditVersion').value = item?.versao || 1;
+    $('landpageSlotKey').value = item?.slot_key || '';
+    $('landpageTitulo').value = item?.titulo || '';
+    $('landpageAlt').value = item?.descricao_alt || '';
+    $('landpageRedirect').value = item?.link_redirect || '';
+
+    const title = $('landpageImageModalTitle');
+    const save = $('landpageSaveBtn');
+
+    if (title) {
+      title.innerHTML = isEdit
+        ? '<i class="fas fa-pen" style="color:var(--primary);"></i> Editar imagem da LandPage'
+        : '<i class="fas fa-image" style="color:var(--primary);"></i> Enviar foto para a LandPage';
+    }
+
+    if (save) {
+      save.innerHTML = isEdit
+        ? '<i class="fas fa-save"></i> Salvar alterações'
+        : '<i class="fas fa-cloud-upload-alt"></i> Enviar foto';
+    }
+
+    const current = $('landpageCurrentImage');
+    if (current && item?.caminho_imagem) {
+      current.style.display = 'block';
+      current.innerHTML =
+        '<i class="fas fa-check-circle" style="color:var(--success);"></i> ' +
+        '<strong>Imagem atual:</strong> ' +
+        '<a href="' + esc(item.caminho_imagem) + '" target="_blank" rel="noopener noreferrer" style="color:var(--primary);">abrir imagem</a>. ' +
+        'Escolha outro arquivo somente se quiser substituí-la.';
+    }
+
+    modal.classList.add('active');
+    modal.setAttribute('aria-hidden','false');
+
+    setTimeout(() => {
+      const field = $('landpageSlotKey');
+      if (field) field.focus();
+    }, 60);
+  };
+
+  window.landPageCloseModal = function(){
+    const modal = $('landpageImageModal');
+    if (!modal) return;
+
+    modal.classList.remove('active');
+    modal.setAttribute('aria-hidden','true');
+    resetModalFields();
+  };
+
+  async function load(){
+    const box = $('landpage-slots');
+    if (!box) return;
+
+    box.innerHTML =
+      '<div class="landpage-empty">' +
+      '<i class="fas fa-spinner fa-spin" style="font-size:24px;margin-bottom:10px;"></i>' +
+      '<div>Carregando imagens...</div>' +
+      '</div>';
+
+    try {
+      const client = getClient();
+
+      const { data, error } = await client
+        .from(TABLE)
+        .select('id,slot_key,caminho_imagem,titulo,descricao_alt,link_redirect,versao,created_at,updated_at')
+        .order('slot_key', { ascending:true });
+
+      if (error) throw error;
+
+      cache = Array.isArray(data) ? data : [];
+
+      const count = $('landpage-count');
+      if (count) count.textContent = cache.length;
+
+      render();
+    } catch (error) {
+      console.error('[LandPage] load error:', error);
+      box.innerHTML =
+        '<div class="landpage-empty">' +
+        '<i class="fas fa-triangle-exclamation" style="font-size:28px;color:var(--danger);margin-bottom:10px;"></i>' +
+        '<div><strong>Não foi possível carregar as imagens.</strong></div>' +
+        '<div style="margin-top:7px;font-size:12px;">' + esc(error?.message || error) + '</div>' +
+        '</div>';
+
+      const count = $('landpage-count');
+      if (count) count.textContent = '0';
+    }
+  }
+
+  function render(){
+    const box = $('landpage-slots');
+    if (!box) return;
+
+    const term = ($('landpage-search')?.value || '').trim().toLowerCase();
+
+    const items = cache.filter(item => {
+      if (!term) return true;
+      return [
+        item.slot_key,
+        item.titulo,
+        item.descricao_alt,
+        item.link_redirect
+      ].some(v => String(v || '').toLowerCase().includes(term));
+    });
+
+    if (!items.length) {
+      box.innerHTML =
+        '<div class="landpage-empty" style="grid-column:1/-1;">' +
+        '<i class="fas fa-images" style="font-size:30px;margin-bottom:10px;"></i>' +
+        '<div>' + (term ? 'Nenhum slot encontrado.' : 'Nenhuma imagem cadastrada ainda.') + '</div>' +
+        '</div>';
+      return;
+    }
+
+    box.innerHTML = items.map(item => {
+      const alt = item.descricao_alt || item.titulo || item.slot_key;
+
+      const image = item.caminho_imagem
+        ? '<img class="landpage-slot-image" src="' + esc(item.caminho_imagem) + '" alt="' + esc(alt) + '" loading="lazy">'
+        : '<div class="landpage-slot-placeholder"><i class="fas fa-image" style="font-size:28px;"></i><span>Sem imagem</span></div>';
+
+      const link = item.link_redirect
+        ? '<a href="' + esc(item.link_redirect) + '" target="_blank" rel="noopener noreferrer" style="color:var(--primary);">abrir</a>'
+        : 'não definido';
+
+      return (
+        '<article class="landpage-slot-card">' +
+          image +
+          '<div class="landpage-slot-body">' +
+            '<div class="landpage-slot-key">' +
+              esc(item.slot_key) +
+              ' <span class="landpage-version">v' + esc(item.versao || 1) + '</span>' +
+            '</div>' +
+            '<div class="landpage-slot-title">' + esc(item.titulo || 'Sem título') + '</div>' +
+            '<div class="landpage-slot-meta">' +
+              'ALT: ' + esc(item.descricao_alt || 'não informado') +
+              '<br>Link: ' + link +
+              '<br>Atualizado: ' + esc(formatDate(item.updated_at || item.created_at)) +
+            '</div>' +
+            '<div class="landpage-slot-actions">' +
+              '<button class="btn btn-sm btn-secondary" type="button" data-land-edit="' + esc(item.id) + '">' +
+                '<i class="fas fa-pen"></i> Editar' +
+              '</button>' +
+              '<button class="btn btn-sm btn-danger" type="button" data-land-delete="' + esc(item.id) + '">' +
+                '<i class="fas fa-trash"></i> Excluir' +
+              '</button>' +
+            '</div>' +
+          '</div>' +
+        '</article>'
+      );
+    }).join('');
+  }
+
+  function formatDate(value){
+    if (!value) return 'não informado';
+    const d = new Date(value);
+    if (Number.isNaN(d.getTime())) return String(value);
+    return d.toLocaleString('pt-BR');
+  }
+
+  window.landPageRenderFiltered = render;
+  window.landPageLoad = async function(showMessage){
+    await load();
+    if (showMessage) toast('LandPage atualizada.', 'success');
+  };
+
+  function getExtension(file){
+    const ext = (file.name.split('.').pop() || 'jpg').toLowerCase();
+    return ALLOWED_EXT.has(ext) ? ext : 'jpg';
+  }
+
+  async function uploadImage(file, slotKey){
+    const client = getClient();
+    const ext = getExtension(file);
+    const safeSlot = normSlot(slotKey) || 'imagem';
+    const path =
+      PREFIX + '/' +
+      safeSlot + '/' +
+      Date.now() + '_' +
+      Math.random().toString(36).slice(2,9) + '.' + ext;
+
+    const { data, error } = await client
+      .storage
+      .from(BUCKET)
+      .upload(path, file, {
+        cacheControl: '3600',
+        upsert: false,
+        contentType: file.type || 'image/jpeg'
+      });
+
+    if (error) throw new Error('Falha no upload para o Storage: ' + error.message);
+
+    const { data: urlData } = client.storage.from(BUCKET).getPublicUrl(data.path);
+    const publicUrl = urlData?.publicUrl;
+
+    if (!publicUrl) {
+      // rollback: se o upload ocorreu mas a URL pública não pôde ser obtida
+      try { await client.storage.from(BUCKET).remove([data.path]); } catch (_) {}
+      throw new Error('O arquivo foi enviado, mas não foi possível obter sua URL pública.');
+    }
+
+    return { path:data.path, publicUrl };
+  }
+
+  function storagePathFromUrl(url){
+    if (!url) return null;
+
+    try {
+      const u = new URL(url);
+
+      const marker = '/storage/v1/object/public/' + BUCKET + '/';
+      const idx = u.pathname.indexOf(marker);
+
+      if (idx === -1) return null;
+
+      const path = decodeURIComponent(u.pathname.slice(idx + marker.length));
+      if (!path) return null;
+
+      return path;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  async function removeStorageFileFromUrl(url){
+    const path = storagePathFromUrl(url);
+    if (!path) return;
+
+    try {
+      const client = getClient();
+      const { error } = await client.storage.from(BUCKET).remove([path]);
+
+      if (error) {
+        console.warn('[LandPage] Não foi possível remover arquivo antigo do Storage:', error);
+      }
+    } catch (error) {
+      console.warn('[LandPage] Erro ao remover arquivo do Storage:', error);
+    }
+  }
+
+  function formPayload(slot, imageUrl, version){
+    return {
+      slot_key: slot,
+      caminho_imagem: imageUrl,
+      titulo: ($('landpageTitulo')?.value || '').trim() || null,
+      descricao_alt: ($('landpageAlt')?.value || '').trim() || null,
+      link_redirect: ($('landpageRedirect')?.value || '').trim() || null,
+      versao: version,
+      updated_at: new Date().toISOString()
+    };
+  }
+
+  window.landPageSave = async function(){
+    const btn = $('landpageSaveBtn');
+    const editId = ($('landpageEditId')?.value || '').trim();
+    const requestedSlot = normSlot($('landpageSlotKey')?.value);
+
+    const file = $('landpageImageFile')?.files?.[0] || null;
+
+    if (!requestedSlot) {
+      toast('Informe o slot da LandPage.', 'warning');
+      $('landpageSlotKey')?.focus();
+      return;
+    }
+
+    $('landpageSlotKey').value = requestedSlot;
+
+    if (!editId && !file) {
+      toast('Selecione uma imagem para cadastrar o slot.', 'warning');
+      return;
+    }
+
+    const validation = validateFile(file);
+    if (!validation.ok) {
+      toast(validation.message, 'warning');
+      return;
+    }
+
+    if (btn) btn.disabled = true;
+
+    let uploadedNewFile = null;
+    let oldImageUrl = null;
+
+    try {
+      const client = getClient();
+
+      setProgress(8, 'Verificando o slot...');
+
+      let current = null;
+
+      if (editId) {
+        current = cache.find(item => item.id === editId) || null;
+
+        if (!current) {
+          const response = await client
+            .from(TABLE)
+            .select('*')
+            .eq('id', editId)
+            .maybeSingle();
+
+          if (response.error) throw response.error;
+          current = response.data;
+        }
+
+        if (!current) throw new Error('O registro que você está editando não foi encontrado.');
+      }
+
+      /*
+       * A coluna slot_key possui UNIQUE. Quando o usuário altera o slot
+       * durante a edição, verificamos explicitamente se o novo slot já
+       * pertence a outro registro.
+       */
+      const slotResponse = await client
+        .from(TABLE)
+        .select('id,slot_key,caminho_imagem,versao')
+        .eq('slot_key', requestedSlot)
+        .maybeSingle();
+
+      if (slotResponse.error) throw slotResponse.error;
+
+      const slotOwner = slotResponse.data;
+
+      if (slotOwner && (!current || slotOwner.id !== current.id)) {
+        throw new Error(
+          'O slot "' + requestedSlot + '" já está cadastrado. ' +
+          'Escolha outro slot ou edite o registro existente.'
+        );
+      }
+
+      let imageUrl = current?.caminho_imagem || null;
+      const nextVersion = current ? (Number(current.versao) || 1) + 1 : 1;
+
+      if (file) {
+        setProgress(30, 'Enviando foto para o Storage...');
+
+        uploadedNewFile = await uploadImage(file, requestedSlot);
+        imageUrl = uploadedNewFile.publicUrl;
+      }
+
+      if (!imageUrl) {
+        throw new Error('A coluna caminho_imagem é obrigatória. Selecione uma nova foto.');
+      }
+
+      oldImageUrl = current?.caminho_imagem || null;
+
+      const payload = formPayload(requestedSlot, imageUrl, nextVersion);
+
+      setProgress(70, 'Salvando registro em public.imagens_site...');
+
+      let saved;
+
+      if (current?.id) {
+        const response = await client
+          .from(TABLE)
+          .update(payload)
+          .eq('id', current.id)
+          .select('id,slot_key,caminho_imagem,titulo,descricao_alt,link_redirect,versao,created_at,updated_at')
+          .single();
+
+        if (response.error) throw response.error;
+        saved = response.data;
+      } else {
+        const response = await client
+          .from(TABLE)
+          .insert(payload)
+          .select('id,slot_key,caminho_imagem,titulo,descricao_alt,link_redirect,versao,created_at,updated_at')
+          .single();
+
+        if (response.error) throw response.error;
+        saved = response.data;
+      }
+
+      /*
+       * Só removemos o arquivo anterior DEPOIS de o banco confirmar
+       * que está apontando para o novo arquivo.
+       */
+      if (file && oldImageUrl && oldImageUrl !== imageUrl) {
+        setProgress(88, 'Limpando arquivo anterior...');
+        await removeStorageFileFromUrl(oldImageUrl);
+      }
+
+      setProgress(100, 'Imagem salva com sucesso.');
+
+      toast(
+        current
+          ? 'Imagem da LandPage atualizada com sucesso.'
+          : 'Imagem da LandPage cadastrada com sucesso.',
+        'success'
+      );
+
+      await load();
+
+      setTimeout(() => {
+        landPageCloseModal();
+      }, 450);
+
+      return saved;
+
+    } catch (error) {
+      console.error('[LandPage] save error:', error);
+
+      /*
+       * Se o Storage recebeu um arquivo novo mas a gravação do banco falhou,
+       * tentamos apagar o novo arquivo para evitar lixo no bucket.
+       */
+      if (uploadedNewFile?.path) {
+        try {
+          const client = getClient();
+          await client.storage.from(BUCKET).remove([uploadedNewFile.path]);
+        } catch (cleanupError) {
+          console.warn('[LandPage] Falha no rollback do upload:', cleanupError);
+        }
+      }
+
+      hideProgress();
+
+      toast(
+        'Não foi possível salvar a imagem: ' + (error?.message || error),
+        'danger'
+      );
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+  };
+
+  async function removeItem(item){
+    if (!item) return;
+
+    const confirmed = confirm(
+      'Excluir o slot "' + item.slot_key + '" da LandPage?\n\n' +
+      'A linha será removida de public.imagens_site e, se a imagem estiver ' +
+      'no bucket marketplace-fotos, o arquivo também será removido do Storage.'
+    );
+
+    if (!confirmed) return;
+
+    try {
+      const client = getClient();
+
+      const { error } = await client
+        .from(TABLE)
+        .delete()
+        .eq('id', item.id);
+
+      if (error) throw error;
+
+      // Banco primeiro; Storage depois, para não perder referência válida.
+      await removeStorageFileFromUrl(item.caminho_imagem);
+
+      toast('Slot excluído com sucesso.', 'success');
+      await load();
+
+    } catch (error) {
+      console.error('[LandPage] delete error:', error);
+      toast('Erro ao excluir o slot: ' + (error?.message || error), 'danger');
+    }
+  }
+
+  document.addEventListener('click', event => {
+    const edit = event.target.closest('[data-land-edit]');
+    if (edit) {
+      const item = cache.find(x => x.id === edit.getAttribute('data-land-edit'));
+      if (item) landPageOpenModal(item);
+      return;
+    }
+
+    const del = event.target.closest('[data-land-delete]');
+    if (del) {
+      const item = cache.find(x => x.id === del.getAttribute('data-land-delete'));
+      if (item) removeItem(item);
+      return;
+    }
+  });
+
+  function init(){
+    const input = $('landpageImageFile');
+    const drop = $('landpageDrop');
+    const modal = $('landpageImageModal');
+
+    if (input) {
+      input.addEventListener('change', event => {
+        const file = event.target.files?.[0] || null;
+        previewFile(file);
+      });
+    }
+
+    if (drop) {
+      ['dragenter','dragover'].forEach(type => {
+        drop.addEventListener(type, event => {
+          event.preventDefault();
+          event.stopPropagation();
+          drop.classList.add('dragover');
+        });
+      });
+
+      ['dragleave','drop'].forEach(type => {
+        drop.addEventListener(type, event => {
+          event.preventDefault();
+          event.stopPropagation();
+          drop.classList.remove('dragover');
+        });
+      });
+
+      drop.addEventListener('drop', event => {
+        const file = event.dataTransfer.files?.[0] || null;
+        if (!file || !input) return;
+
+        const validation = validateFile(file);
+        if (!validation.ok) {
+          toast(validation.message, 'warning');
+          return;
+        }
+
+        try {
+          const dataTransfer = new DataTransfer();
+          dataTransfer.items.add(file);
+          input.files = dataTransfer.files;
+          previewFile(file);
+        } catch (error) {
+          console.warn('[LandPage] DataTransfer indisponível:', error);
+          previewFile(file);
+        }
+      });
+    }
+
+    if (modal) {
+      modal.addEventListener('click', event => {
+        if (event.target === modal) landPageCloseModal();
+      });
+    }
+
+    document.addEventListener('keydown', event => {
+      if (
+        event.key === 'Escape' &&
+        modal &&
+        modal.classList.contains('active')
+      ) {
+        landPageCloseModal();
+      }
+    });
+  }
+
+  window.landPageInit = init;
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init, { once:true });
+  } else {
+    init();
+  }
+
 })();
 </script>
 
