@@ -1597,6 +1597,13 @@ textarea:focus-visible {
 .landpage-grid2 { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
 .landpage-version { display:inline-flex; align-items:center; padding:3px 8px; border-radius:20px; font-size:10px; font-weight:800;
   background:rgba(157,78,221,.12); color:#c08cff; border:1px solid rgba(157,78,221,.22); margin-left:6px; }
+.landpage-session-tabs { display:flex; gap:8px; flex-wrap:wrap; margin-top:14px; padding-top:14px; border-top:1px solid rgba(120,130,170,.16); }
+.landpage-session-tab { display:inline-flex; align-items:center; gap:7px; padding:9px 13px; border-radius:10px; border:1px solid rgba(120,130,170,.22); background:rgba(20,20,30,.55); color:var(--gray); cursor:pointer; font-size:12px; font-weight:800; transition:.2s ease; }
+.landpage-session-tab:hover { border-color:rgba(0,217,255,.45); color:var(--primary); }
+.landpage-session-tab.active { border-color:var(--primary); background:rgba(0,217,255,.10); color:var(--primary); box-shadow:inset 0 0 0 1px rgba(0,217,255,.08); }
+.landpage-session-count { min-width:20px; padding:2px 6px; border-radius:20px; background:rgba(255,255,255,.07); color:#cbd5e1; text-align:center; font-size:10px; }
+.landpage-section-label { display:inline-flex; align-items:center; gap:6px; margin-bottom:6px; padding:4px 8px; border-radius:20px; background:rgba(157,78,221,.10); border:1px solid rgba(157,78,221,.20); color:#c08cff; font-size:10px; font-weight:800; }
+.landpage-section-help { margin-top:6px; padding:10px 12px; border-radius:10px; background:rgba(0,217,255,.035); border:1px solid rgba(0,217,255,.10); color:var(--gray); font-size:11px; line-height:1.5; }
 .landpage-modal-wide { max-width:720px !important; }
 .landpage-sql {
   background:rgba(0,0,0,.45); border:1px solid rgba(0,217,255,.16); border-radius:10px; padding:13px;
@@ -2614,7 +2621,13 @@ ALTER TABLE public.clientes
                                style="max-width:320px;" oninput="landPageRenderFiltered()">
                     </div>
                     <div class="landpage-help">
-                        As fotos são enviadas para <strong>marketplace-fotos/landpage</strong>; depois o registro é salvo em <code>public.imagens_site</code> com a URL pública em <code>caminho_imagem</code>.
+                        As fotos são enviadas para <strong>marketplace-fotos/landpage/&lt;sessao&gt;</strong>; depois o registro é salvo em <code>public.imagens_site</code>. Cada sessão mantém seus próprios slots.
+                    </div>
+                    <div class="landpage-session-tabs" role="tablist" aria-label="Sessões da LandPage">
+                        <button type="button" class="landpage-session-tab active" data-land-session="all" onclick="landPageSetSession('all')"><i class="fas fa-layer-group"></i> Todas <span class="landpage-session-count" id="land-count-all">0</span></button>
+                        <button type="button" class="landpage-session-tab" data-land-session="temas_infantis" onclick="landPageSetSession('temas_infantis')"><i class="fas fa-child"></i> Temas Infantis <span class="landpage-session-count" id="land-count-temas_infantis">0</span></button>
+                        <button type="button" class="landpage-session-tab" data-land-session="ultimos_eventos" onclick="landPageSetSession('ultimos_eventos')"><i class="fas fa-calendar-star"></i> Últimos Eventos <span class="landpage-session-count" id="land-count-ultimos_eventos">0</span></button>
+                        <button type="button" class="landpage-session-tab" data-land-session="ensaios" onclick="landPageSetSession('ensaios')"><i class="fas fa-camera-retro"></i> Ensaios <span class="landpage-session-count" id="land-count-ensaios">0</span></button>
                     </div>
                 </div>
             </div>
@@ -2634,7 +2647,8 @@ ALTER TABLE public.clientes
             <div class="glass-card">
                 <h3 style="font-size:15px;color:var(--primary);margin-bottom:10px;"><i class="fas fa-database"></i> Estrutura da tabela</h3>
                 <div class="landpage-sql">public.imagens_site
-slot_key           → identificador único do espaço da LandPage
+slot_key           → identificador único com sessão + identificação da foto
+                     (ex.: temas_infantis__destaque_01)
 caminho_imagem     → URL/caminho público do arquivo
 titulo             → título opcional
 descricao_alt      → texto ALT para acessibilidade/SEO
@@ -2658,9 +2672,19 @@ created_at / updated_at → datas de controle</div>
                 <input type="hidden" id="landpageEditVersion" value="1">
 
                 <div class="form-group">
-                    <label class="form-label" for="landpageSlotKey">Slot / identificação *</label>
-                    <input id="landpageSlotKey" class="form-control" required maxlength="120" placeholder="Ex.: hero_principal, galeria_01, depoimento_01">
-                    <div class="landpage-help" style="margin-top:5px;">Use um nome estável para o ponto da LandPage. Exemplos: <code>hero</code>, <code>banner_01</code>, <code>galeria_01</code>.</div>
+                    <label class="form-label" for="landpageSession">Sessão da LandPage *</label>
+                    <select id="landpageSession" class="form-control" required>
+                        <option value="temas_infantis">Temas Infantis</option>
+                        <option value="ultimos_eventos">Últimos Eventos</option>
+                        <option value="ensaios">Ensaios</option>
+                    </select>
+                    <div class="landpage-section-help"><i class="fas fa-info-circle"></i> A sessão organiza onde a foto aparecerá. O sistema grava automaticamente o prefixo da sessão no <code>slot_key</code>, mantendo as três áreas independentes.</div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="landpageSlotKey">Identificação da foto *</label>
+                    <input id="landpageSlotKey" class="form-control" required maxlength="120" placeholder="Ex.: destaque_01, aniversario_01, tema_mickey">
+                    <div class="landpage-help" style="margin-top:5px;">Informe apenas a identificação dentro da sessão. O sistema transforma automaticamente em algo como <code>temas_infantis__destaque_01</code>.</div>
                 </div>
 
                 <div class="form-group">
@@ -14836,6 +14860,13 @@ IDENTIDADE FÍSICA — LEIA DA FOTO E PRESERVE EXATAMENTE:
 
   let cache = [];
   let currentObjectUrl = null;
+  let currentSession = 'all';
+
+  const SESSION_META = {
+    temas_infantis: { label:'Temas Infantis', icon:'fa-child', prefix:'temas_infantis__' },
+    ultimos_eventos: { label:'Últimos Eventos', icon:'fa-calendar-star', prefix:'ultimos_eventos__' },
+    ensaios: { label:'Ensaios', icon:'fa-camera-retro', prefix:'ensaios__' }
+  };
 
   const $ = (id) => document.getElementById(id);
 
@@ -14855,6 +14886,52 @@ IDENTIDADE FÍSICA — LEIA DA FOTO E PRESERVE EXATAMENTE:
     .replace(/\s+/g,'_')
     .replace(/[^a-z0-9_\-]/g,'')
     .replace(/^[_\-]+|[_\-]+$/g,'');
+
+  function normalizeSession(v){
+    return SESSION_META[v] ? v : 'temas_infantis';
+  }
+
+  function sessionFromSlot(slotKey){
+    const slot = String(slotKey || '').toLowerCase();
+    for (const [key, meta] of Object.entries(SESSION_META)) {
+      if (slot.startsWith(meta.prefix)) return key;
+    }
+    return 'legacy';
+  }
+
+  function sessionLabel(key){
+    if (SESSION_META[key]) return SESSION_META[key].label;
+    return 'Outros / legado';
+  }
+
+  function slotLocalPart(slotKey){
+    const session = sessionFromSlot(slotKey);
+    if (SESSION_META[session]) return String(slotKey || '').slice(SESSION_META[session].prefix.length) || 'foto';
+    return normSlot(slotKey) || 'foto';
+  }
+
+  function composeSlot(session, localSlot){
+    const meta = SESSION_META[normalizeSession(session)];
+    const local = normSlot(localSlot);
+    return meta ? (meta.prefix + (local || 'foto')) : local;
+  }
+
+  function refreshSessionCounts(){
+    const all = $('land-count-all');
+    if (all) all.textContent = cache.length;
+    Object.keys(SESSION_META).forEach(key => {
+      const el = $('land-count-' + key);
+      if (el) el.textContent = cache.filter(item => sessionFromSlot(item.slot_key) === key).length;
+    });
+  }
+
+  window.landPageSetSession = function(session){
+    currentSession = session === 'all' ? 'all' : normalizeSession(session);
+    document.querySelectorAll('[data-land-session]').forEach(btn => {
+      btn.classList.toggle('active', btn.getAttribute('data-land-session') === currentSession);
+    });
+    render();
+  };
 
   function getClient(){
     if (window.supabaseClient) return window.supabaseClient;
@@ -14947,6 +15024,7 @@ IDENTIDADE FÍSICA — LEIA DA FOTO E PRESERVE EXATAMENTE:
   function resetModalFields(){
     $('landpageEditId').value = '';
     $('landpageEditVersion').value = '1';
+    $('landpageSession').value = currentSession !== 'all' ? normalizeSession(currentSession) : 'temas_infantis';
     $('landpageSlotKey').value = '';
     $('landpageTitulo').value = '';
     $('landpageAlt').value = '';
@@ -14973,7 +15051,9 @@ IDENTIDADE FÍSICA — LEIA DA FOTO E PRESERVE EXATAMENTE:
 
     $('landpageEditId').value = item?.id || '';
     $('landpageEditVersion').value = item?.versao || 1;
-    $('landpageSlotKey').value = item?.slot_key || '';
+    const itemSession = item ? sessionFromSlot(item.slot_key) : (currentSession !== 'all' ? currentSession : 'temas_infantis');
+    $('landpageSession').value = SESSION_META[itemSession] ? itemSession : 'temas_infantis';
+    $('landpageSlotKey').value = item ? slotLocalPart(item.slot_key) : '';
     $('landpageTitulo').value = item?.titulo || '';
     $('landpageAlt').value = item?.descricao_alt || '';
     $('landpageRedirect').value = item?.link_redirect || '';
@@ -15045,6 +15125,7 @@ IDENTIDADE FÍSICA — LEIA DA FOTO E PRESERVE EXATAMENTE:
 
       const count = $('landpage-count');
       if (count) count.textContent = cache.length;
+      refreshSessionCounts();
 
       render();
     } catch (error) {
@@ -15058,6 +15139,7 @@ IDENTIDADE FÍSICA — LEIA DA FOTO E PRESERVE EXATAMENTE:
 
       const count = $('landpage-count');
       if (count) count.textContent = '0';
+      refreshSessionCounts();
     }
   }
 
@@ -15068,9 +15150,12 @@ IDENTIDADE FÍSICA — LEIA DA FOTO E PRESERVE EXATAMENTE:
     const term = ($('landpage-search')?.value || '').trim().toLowerCase();
 
     const items = cache.filter(item => {
+      const session = sessionFromSlot(item.slot_key);
+      if (currentSession !== 'all' && session !== currentSession) return false;
       if (!term) return true;
       return [
         item.slot_key,
+        slotLocalPart(item.slot_key),
         item.titulo,
         item.descricao_alt,
         item.link_redirect
@@ -15101,8 +15186,10 @@ IDENTIDADE FÍSICA — LEIA DA FOTO E PRESERVE EXATAMENTE:
         '<article class="landpage-slot-card">' +
           image +
           '<div class="landpage-slot-body">' +
+            '<div class="landpage-section-label"><i class="fas ' + esc(SESSION_META[sessionFromSlot(item.slot_key)]?.icon || 'fa-layer-group') + '"></i> ' + esc(sessionLabel(sessionFromSlot(item.slot_key))) + '</div>' +
             '<div class="landpage-slot-key">' +
-              esc(item.slot_key) +
+              esc(slotLocalPart(item.slot_key)) +
+              ' <span style="color:var(--gray);font-size:10px;">(' + esc(item.slot_key) + ')</span>' +
               ' <span class="landpage-version">v' + esc(item.versao || 1) + '</span>' +
             '</div>' +
             '<div class="landpage-slot-title">' + esc(item.titulo || 'Sem título') + '</div>' +
@@ -15227,17 +15314,20 @@ IDENTIDADE FÍSICA — LEIA DA FOTO E PRESERVE EXATAMENTE:
   window.landPageSave = async function(){
     const btn = $('landpageSaveBtn');
     const editId = ($('landpageEditId')?.value || '').trim();
-    const requestedSlot = normSlot($('landpageSlotKey')?.value);
+    const selectedSession = normalizeSession($('landpageSession')?.value);
+    const localSlot = normSlot($('landpageSlotKey')?.value);
+    const requestedSlot = composeSlot(selectedSession, localSlot);
 
     const file = $('landpageImageFile')?.files?.[0] || null;
 
     if (!requestedSlot) {
-      toast('Informe o slot da LandPage.', 'warning');
+      toast('Informe a identificação da foto dentro da sessão.', 'warning');
       $('landpageSlotKey')?.focus();
       return;
     }
 
-    $('landpageSlotKey').value = requestedSlot;
+    $('landpageSession').value = selectedSession;
+    $('landpageSlotKey').value = localSlot;
 
     if (!editId && !file) {
       toast('Selecione uma imagem para cadastrar o slot.', 'warning');
@@ -15305,7 +15395,7 @@ IDENTIDADE FÍSICA — LEIA DA FOTO E PRESERVE EXATAMENTE:
       const nextVersion = current ? (Number(current.versao) || 1) + 1 : 1;
 
       if (file) {
-        setProgress(30, 'Enviando foto para o Storage...');
+        setProgress(30, 'Enviando foto para a sessão ' + sessionLabel(selectedSession) + '...');
 
         uploadedNewFile = await uploadImage(file, requestedSlot);
         imageUrl = uploadedNewFile.publicUrl;
@@ -15401,7 +15491,7 @@ IDENTIDADE FÍSICA — LEIA DA FOTO E PRESERVE EXATAMENTE:
     if (!item) return;
 
     const confirmed = confirm(
-      'Excluir o slot "' + item.slot_key + '" da LandPage?\n\n' +
+      'Excluir a foto "' + slotLocalPart(item.slot_key) + '" da sessão "' + sessionLabel(sessionFromSlot(item.slot_key)) + '"?\n\n' +
       'A linha será removida de public.imagens_site e, se a imagem estiver ' +
       'no bucket marketplace-fotos, o arquivo também será removido do Storage.'
     );
