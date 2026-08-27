@@ -1673,6 +1673,148 @@ textarea:focus-visible {
 @media (max-width:680px){ .landpage-grid2{grid-template-columns:1fr;} .landpage-toolbar{align-items:stretch;} .landpage-toolbar-left{width:100%;} .landpage-toolbar-left .form-control{max-width:none !important;} }
 </style>
 
+
+<style id="adm-client-envios">
+/* ================================================================
+   ARQUIVOS RECEBIDOS DO PORTAL DO CLIENTE
+   Exibição dentro do cadastro / edição do cliente.
+   Os arquivos ficam no bucket privado "envios-clientes" e o ADM
+   recebe URLs assinadas apenas para visualização/download.
+   ================================================================ */
+.client-envios-box {
+  margin:24px 0 8px;
+  padding:16px;
+  background:linear-gradient(135deg,rgba(0,217,255,.045),rgba(157,78,221,.035));
+  border:1px solid rgba(0,217,255,.18);
+  border-radius:12px;
+}
+.client-envios-head {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  margin-bottom:5px;
+}
+.client-envios-title {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  color:var(--primary);
+  font-weight:800;
+  font-size:14px;
+}
+.client-envios-title i { color:var(--secondary); }
+.client-envios-count {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-width:25px;
+  height:25px;
+  padding:0 8px;
+  border-radius:999px;
+  background:rgba(0,217,255,.12);
+  border:1px solid rgba(0,217,255,.22);
+  color:var(--primary);
+  font-size:11px;
+  font-weight:800;
+}
+.client-envios-sub {
+  color:var(--gray);
+  font-size:12px;
+  line-height:1.5;
+  margin-bottom:12px;
+}
+.client-envios-list {
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+}
+.client-envio-item {
+  display:flex;
+  align-items:center;
+  gap:12px;
+  padding:11px 12px;
+  border-radius:10px;
+  background:rgba(10,10,15,.46);
+  border:1px solid rgba(100,100,150,.16);
+  transition:border-color .2s, background .2s, transform .2s;
+}
+.client-envio-item:hover {
+  border-color:rgba(0,217,255,.24);
+  background:rgba(0,217,255,.035);
+  transform:translateY(-1px);
+}
+.client-envio-icon {
+  width:38px;
+  height:38px;
+  border-radius:10px;
+  flex:0 0 38px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background:linear-gradient(135deg,rgba(0,217,255,.16),rgba(157,78,221,.13));
+  border:1px solid rgba(0,217,255,.18);
+  color:var(--primary);
+  font-size:15px;
+}
+.client-envio-info { min-width:0; flex:1; }
+.client-envio-name {
+  color:var(--light);
+  font-size:13px;
+  font-weight:700;
+  line-height:1.35;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.client-envio-meta {
+  color:var(--gray);
+  font-size:11px;
+  margin-top:3px;
+}
+.client-envio-actions { flex:0 0 auto; }
+.client-envio-download {
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  min-height:34px;
+  padding:7px 11px;
+  border-radius:8px;
+  border:1px solid rgba(0,217,255,.22);
+  background:rgba(0,217,255,.07);
+  color:var(--primary);
+  font-size:12px;
+  font-weight:700;
+  cursor:pointer;
+  transition:.2s;
+}
+.client-envio-download:hover {
+  background:rgba(0,217,255,.13);
+  border-color:rgba(0,217,255,.38);
+}
+.client-envios-empty {
+  padding:14px;
+  border-radius:10px;
+  border:1px dashed rgba(100,100,150,.2);
+  color:var(--gray);
+  text-align:center;
+  font-size:12px;
+  background:rgba(0,0,0,.14);
+}
+.client-envios-note {
+  margin-top:10px;
+  font-size:11px;
+  color:var(--gray);
+  line-height:1.5;
+}
+@media(max-width:600px){
+  .client-envio-item { align-items:flex-start; }
+  .client-envio-actions { width:auto; }
+  .client-envio-download span { display:none; }
+  .client-envio-download { width:34px; min-width:34px; padding:0; justify-content:center; }
+}
+</style>
+
 </head>
 <body>
     
@@ -2332,6 +2474,51 @@ ORDER BY ordinal_position;
                     <strong>Storage → New bucket</strong>, nome <code>cliente-fotos</code>, marcado como <strong>Public</strong> —
                     nesse caso pule o bloco <code>INSERT INTO storage.buckets</code> e execute só o restante do SQL.
                   </p>
+                </div>
+
+                <!-- Migração: Storage de arquivos recebidos do Portal -->
+                <div style="margin-top:24px;padding-top:20px;border-top:1px solid rgba(0,217,255,.25);">
+                  <p style="color:var(--primary);font-size:13px;font-weight:700;margin-bottom:8px;">
+                    <i class="fas fa-cloud-download-alt"></i> Migração — Storage de Arquivos Recebidos (<code>envios-clientes</code>)
+                  </p>
+                  <p style="color:var(--gray);font-size:12px;margin-bottom:10px;">
+                    O Portal grava os arquivos no bucket privado <code>envios-clientes</code>. Para o administrador conseguir baixar os arquivos, a leitura do Storage precisa estar liberada para usuários autenticados.
+                  </p>
+                  <pre id="envios-clientes-sql" style="background:rgba(0,0,0,.5);border:1px solid rgba(0,217,255,.25);border-radius:8px;padding:16px;overflow-x:auto;font-size:12px;line-height:1.7;color:#a0e8ff;">-- =============================================
+-- STORAGE: Arquivos recebidos do Portal
+-- Execute uma única vez no SQL Editor do Supabase
+-- =============================================
+
+-- Garante que o bucket exista e permaneça PRIVADO
+INSERT INTO storage.buckets (id, name, public)
+VALUES ('envios-clientes', 'envios-clientes', false)
+ON CONFLICT (id) DO UPDATE SET public = false;
+
+-- Permite que administradores autenticados LEIAM/BAIXEM os arquivos
+DROP POLICY IF EXISTS "envios_clientes_admin_read" ON storage.objects;
+CREATE POLICY "envios_clientes_admin_read"
+ON storage.objects
+FOR SELECT
+TO authenticated
+USING (bucket_id = 'envios-clientes');
+
+-- Permite apagar arquivos pelo administrador, quando necessário
+DROP POLICY IF EXISTS "envios_clientes_admin_delete" ON storage.objects;
+CREATE POLICY "envios_clientes_admin_delete"
+ON storage.objects
+FOR DELETE
+TO authenticated
+USING (bucket_id = 'envios-clientes');
+
+-- =============================================
+-- FIM DA MIGRAÇÃO
+-- =============================================</pre>
+                  <button class="btn btn-sm" style="margin-top:10px;background:linear-gradient(135deg,var(--primary),var(--primary-dark));color:var(--darker);border:none;padding:8px 16px;border-radius:8px;font-weight:700;cursor:pointer;" onclick="
+                    navigator.clipboard.writeText(document.getElementById('envios-clientes-sql').innerText);
+                    showToast('SQL do Storage copiado!', 'success');
+                  ">
+                    <i class="fas fa-copy"></i> Copiar SQL do Storage
+                  </button>
                 </div>
 
                 <!-- Migração: galeria_links (Link de Aprovação de Fotos) -->
@@ -3350,6 +3537,26 @@ Horário início e fim (ex: 11h, 14h)</code>
                     </div>
                 </div>
                 <!-- ══ FIM AGENDAMENTO ENSAIO ══ -->
+
+
+                <!-- ══ ARQUIVOS RECEBIDOS DO PORTAL ══ -->
+                <div class="client-envios-box" id="clientEnviosBox" style="display:none;">
+                    <div class="client-envios-head">
+                        <div class="client-envios-title">
+                            <i class="fas fa-cloud-arrow-down"></i>
+                            Arquivos recebidos do Portal
+                        </div>
+                        <span class="client-envios-count" id="clientEnviosCount">0</span>
+                    </div>
+                    <div class="client-envios-sub">
+                        Arquivos enviados pelo cliente através do Portal do Cliente e vinculados automaticamente a este cadastro.
+                    </div>
+                    <div class="client-envios-list" id="clientEnviosList"></div>
+                    <div class="client-envios-note">
+                        <i class="fas fa-lock"></i> O arquivo permanece no Storage privado. O botão abaixo gera um acesso temporário para download.
+                    </div>
+                </div>
+                <!-- ══ FIM ARQUIVOS RECEBIDOS DO PORTAL ══ -->
 
                 <!-- PÁGINA HTML DO CLIENTE -->
                 <div id="clientePaginaSection" style="margin:24px 0 8px;padding:16px;background:rgba(0,217,255,.04);border:1px solid rgba(0,217,255,.18);border-radius:12px;">
@@ -6342,6 +6549,371 @@ CREATE POLICY "Acesso público via token" ON public.questionarios_ia
         
         document.addEventListener('DOMContentLoaded', setupPaginaDropArea);
 
+
+        // ==================== ARQUIVOS RECEBIDOS DO PORTAL ====================
+        const CLIENT_ENVIO_BUCKET = 'envios-clientes';
+
+        function normalizeClientEnvios(raw) {
+            if (Array.isArray(raw)) return raw;
+            if (typeof raw === 'string' && raw.trim()) {
+                try {
+                    const parsed = JSON.parse(raw);
+                    return Array.isArray(parsed) ? parsed : [];
+                } catch (_) {}
+            }
+            return [];
+        }
+
+        function formatClientEnvioBytes(bytes) {
+            const n = Number(bytes || 0);
+            if (n < 1024) return n + ' B';
+            if (n < 1024 * 1024) return (n / 1024).toFixed(1) + ' KB';
+            if (n < 1024 * 1024 * 1024) return (n / (1024 * 1024)).toFixed(1) + ' MB';
+            return (n / (1024 * 1024 * 1024)).toFixed(1) + ' GB';
+        }
+
+        function clientEnvioIcon(item) {
+            const type = String(item?.tipo || '').toLowerCase();
+            const name = String(item?.nome || '').toLowerCase();
+            if (type.startsWith('image/')) return 'fa-image';
+            if (type.startsWith('video/')) return 'fa-file-video';
+            if (type.includes('pdf') || name.endsWith('.pdf')) return 'fa-file-pdf';
+            if (/\.(doc|docx)$/i.test(name)) return 'fa-file-word';
+            if (/\.(xls|xlsx|csv)$/i.test(name)) return 'fa-file-excel';
+            if (/\.(zip|rar|7z)$/i.test(name)) return 'fa-file-zipper';
+            if (/\.(psd|ai)$/i.test(name)) return 'fa-palette';
+            return 'fa-file';
+        }
+
+        function resetClientEnviosPanel() {
+            const box = document.getElementById('clientEnviosBox');
+            const list = document.getElementById('clientEnviosList');
+            const count = document.getElementById('clientEnviosCount');
+            if (box) box.style.display = 'none';
+            if (list) list.innerHTML = '';
+            if (count) count.textContent = '0';
+        }
+
+        function renderClientEnvios(cliente) {
+            const box = document.getElementById('clientEnviosBox');
+            const list = document.getElementById('clientEnviosList');
+            const count = document.getElementById('clientEnviosCount');
+            if (!box || !list || !count) return;
+
+            const envios = normalizeClientEnvios(cliente?.envios)
+                .slice()
+                .sort((a, b) => new Date(b.enviado_em || 0) - new Date(a.enviado_em || 0));
+
+            count.textContent = String(envios.length);
+            box.style.display = cliente?.id && envios.length ? 'block' : 'none';
+
+            if (!envios.length) {
+                list.innerHTML = '';
+                return;
+            }
+
+            list.innerHTML = envios.map((item, index) => {
+                const nome = item?.nome || `Arquivo ${index + 1}`;
+                const data = item?.enviado_em ? new Date(item.enviado_em).toLocaleString('pt-BR') : 'Data não informada';
+                const tamanho = item?.tamanho ? formatClientEnvioBytes(item.tamanho) : '';
+                const meta = [data, tamanho, item?.tipo || 'arquivo'].filter(Boolean).join(' • ');
+                const encodedPath = encodeURIComponent(item?.caminho || '');
+                return `
+                  <div class="client-envio-item">
+                    <div class="client-envio-icon"><i class="fas ${clientEnvioIcon(item)}"></i></div>
+                    <div class="client-envio-info">
+                      <div class="client-envio-name" title="${escHtml(nome)}">${escHtml(nome)}</div>
+                      <div class="client-envio-meta">${escHtml(meta)}</div>
+                    </div>
+                    <div class="client-envio-actions">
+                      <button type="button" class="client-envio-download"
+                        onclick="baixarEnvioCliente(decodeURIComponent('${encodedPath}'), decodeURIComponent('${encodeURIComponent(nome)}'), this, '${String(cliente?.id ?? '')}')"
+                        title="Baixar arquivo">
+                        <i class="fas fa-download"></i><span>Baixar</span>
+                      </button>
+                    </div>
+                  </div>`;
+            }).join('');
+        }
+
+        function escHtml(value) {
+            return String(value ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function normalizarCaminhoEnvioCliente(rawPath) {
+            let raw = String(rawPath || '').trim();
+            if (!raw) return '';
+
+            // Registros antigos podem conter uma URL completa do Storage.
+            // Convertemos para o caminho relativo aceito pela API do bucket.
+            try {
+                const url = new URL(raw);
+                const marker = '/storage/v1/object/';
+                const idx = url.pathname.indexOf(marker);
+                if (idx >= 0) {
+                    let rest = url.pathname.slice(idx + marker.length);
+                    rest = rest.replace(/^sign\//, '').replace(/^download\//, '').replace(/^public\//, '');
+                    const bucketPrefix = `${CLIENT_ENVIO_BUCKET}/`;
+                    if (rest.startsWith(bucketPrefix)) rest = rest.slice(bucketPrefix.length);
+                    return decodeURIComponent(rest).replace(/^\/+/, '');
+                }
+            } catch (_) {}
+
+            // Também aceita valores no formato "bucket/pasta/arquivo".
+            const bucketPrefix = `${CLIENT_ENVIO_BUCKET}/`;
+            if (raw.startsWith(bucketPrefix)) raw = raw.slice(bucketPrefix.length);
+            try { raw = decodeURIComponent(raw); } catch (_) {}
+            return raw.replace(/^\/+/, '');
+        }
+
+        function nomeArquivoEnvioCliente(rawName, path) {
+            const fallback = String(path || '').split('/').pop() || 'arquivo';
+            const name = String(rawName || '').trim() || fallback;
+            return name.replace(/[<>:"/\\|?*\x00-\x1F]/g, '_').trim() || 'arquivo';
+        }
+
+        function caminhoTemNomeArquivo(path, fileName) {
+            const p = String(path || '').split('/').pop() || '';
+            return p === fileName;
+        }
+
+        // Procura o objeto pelo nome quando o campo clientes.envios.caminho foi
+        // salvo com um formato antigo/incorreto. Isso é importante porque o
+        // cadastro pode continuar exibindo o envio mesmo quando o path gravado
+        // no JSON não corresponde mais ao local real do Storage.
+        async function localizarEnvioNoStorage(fileName, hintPath, clientId) {
+            const target = String(fileName || '').trim();
+            if (!target) return '';
+
+            const candidatos = [];
+            const add = (v) => {
+                const x = normalizarCaminhoEnvioCliente(v);
+                if (x && !candidatos.includes(x)) candidatos.push(x);
+            };
+
+            add(hintPath);
+            if (clientId != null && clientId !== '') {
+                add(`${clientId}/${target}`);
+                add(`clientes/${clientId}/${target}`);
+                add(`cliente/${clientId}/${target}`);
+                add(`envios/${clientId}/${target}`);
+                add(`uploads/${clientId}/${target}`);
+            }
+            add(target);
+
+            // Primeiro tenta os caminhos mais prováveis, sem listar o bucket.
+            for (const candidate of candidatos) {
+                try {
+                    const { data, error } = await supabaseClient.storage
+                        .from(CLIENT_ENVIO_BUCKET)
+                        .download(candidate);
+                    if (!error && data) return candidate;
+                } catch (_) {}
+            }
+
+            // Fallback 1: tenta consultar o catálogo do Storage diretamente.
+            // Isso encontra o objeto mesmo quando a estrutura de pastas não é conhecida.
+            try {
+                const storageQuery = supabaseClient.schema('storage').from('objects')
+                    .select('name,bucket_id')
+                    .eq('bucket_id', CLIENT_ENVIO_BUCKET)
+                    .ilike('name', `%/${target}`)
+                    .limit(20);
+                const { data: objects, error: objectsError } = await storageQuery;
+                if (!objectsError && Array.isArray(objects)) {
+                    const exact = objects.find(o => String(o?.name || '').split('/').pop() === target);
+                    if (exact?.name) return String(exact.name).replace(/^\/+/, '');
+                }
+            } catch (_) {}
+
+            // Fallback 2: indexa pastas do bucket e localiza pelo nome do arquivo.
+            // Limitamos a busca para não transformar um erro de path em uma
+            // varredura excessiva.
+            const visitadas = new Set();
+            const fila = [''];
+            let passos = 0;
+            while (fila.length && passos < 250) {
+                const folder = fila.shift();
+                if (visitadas.has(folder)) continue;
+                visitadas.add(folder);
+                passos++;
+
+                let resultado;
+                try {
+                    resultado = await supabaseClient.storage
+                        .from(CLIENT_ENVIO_BUCKET)
+                        .list(folder, { limit: 1000, offset: 0, sortBy: { column: 'name', order: 'asc' } });
+                } catch (_) {
+                    continue;
+                }
+                if (resultado?.error || !Array.isArray(resultado?.data)) continue;
+
+                for (const item of resultado.data) {
+                    const name = String(item?.name || '');
+                    if (!name) continue;
+                    const full = folder ? `${folder}/${name}` : name;
+
+                    // Storage.list devolve arquivo e pasta na mesma coleção.
+                    if (caminhoTemNomeArquivo(full, target)) {
+                        return full;
+                    }
+
+                    // Arquivos normalmente possuem id, created_at ou metadata;
+                    // pastas aparecem sem metadata relevante. Enfileiramos apenas
+                    // entradas que não parecem arquivo para manter o custo baixo.
+                    const isFolder = !item?.id && !item?.metadata;
+                    if (isFolder && !visitadas.has(full) && passos < 250) fila.push(full);
+                }
+            }
+            return '';
+        }
+
+        async function corrigirCaminhoEnvioCliente(clientId, rawPath, fileName, discoveredPath) {
+            if (clientId == null || clientId === '' || !discoveredPath) return;
+            try {
+                const { data: cliente, error: readError } = await supabaseClient
+                    .from('clientes')
+                    .select('envios')
+                    .eq('id', clientId)
+                    .single();
+                if (readError || !cliente) return;
+
+                const envios = normalizeClientEnvios(cliente.envios);
+                let changed = false;
+                const normalizedHint = normalizarCaminhoEnvioCliente(rawPath);
+                const next = envios.map(item => {
+                    const itemName = String(item?.nome || '').trim();
+                    const itemPath = normalizarCaminhoEnvioCliente(item?.caminho || '');
+                    const matchesName = itemName && fileName && itemName === fileName;
+                    const matchesPath = normalizedHint && itemPath === normalizedHint;
+                    if ((matchesName || matchesPath) && itemPath !== discoveredPath) {
+                        changed = true;
+                        return { ...item, caminho: discoveredPath };
+                    }
+                    return item;
+                });
+
+                if (changed) {
+                    await supabaseClient.from('clientes').update({ envios: next }).eq('id', clientId);
+                }
+            } catch (e) {
+                console.warn('Não foi possível atualizar o caminho do envio no cadastro:', e);
+            }
+        }
+
+        window.baixarEnvioCliente = async function(rawPath, rawName, sourceButton, clientId) {
+            let path = normalizarCaminhoEnvioCliente(rawPath);
+            const fileName = nomeArquivoEnvioCliente(rawName, path);
+            const btn = sourceButton || null;
+            const oldHtml = btn?.innerHTML;
+
+            if (btn) {
+                btn.disabled = true;
+                btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i><span>Localizando...</span>';
+            }
+
+            try {
+                if (!path) {
+                    path = await localizarEnvioNoStorage(fileName, rawPath, clientId);
+                    if (!path) throw new Error('O arquivo está registrado na coluna envios, mas o objeto não foi localizado no Storage. Verifique o bucket envios-clientes e a policy de leitura para authenticated.');
+                    await corrigirCaminhoEnvioCliente(clientId, rawPath, fileName, path);
+                }
+
+                let downloadError = null;
+                let blob = null;
+                try {
+                    const result = await supabaseClient.storage
+                        .from(CLIENT_ENVIO_BUCKET)
+                        .download(path);
+                    blob = result?.data || null;
+                    downloadError = result?.error || null;
+                } catch (e) {
+                    downloadError = e;
+                }
+
+                // Se o path salvo estiver obsoleto, tenta localizar novamente pelo
+                // nome do arquivo no bucket antes de desistir.
+                if (downloadError || !blob) {
+                    const discoveredPath = await localizarEnvioNoStorage(fileName, path, clientId);
+                    if (discoveredPath && discoveredPath !== path) {
+                        const previousPath = path;
+                        path = discoveredPath;
+                        await corrigirCaminhoEnvioCliente(clientId, previousPath, fileName, path);
+                        const result2 = await supabaseClient.storage
+                            .from(CLIENT_ENVIO_BUCKET)
+                            .download(path);
+                        if (!result2?.error && result2?.data) {
+                            blob = result2.data;
+                            downloadError = null;
+                        } else {
+                            downloadError = result2?.error || downloadError;
+                        }
+                    }
+                }
+
+                if (!downloadError && blob) {
+                    const blobUrl = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = blobUrl;
+                    a.download = fileName;
+                    a.style.display = 'none';
+                    document.body.appendChild(a);
+                    a.click();
+                    a.remove();
+                    setTimeout(() => URL.revokeObjectURL(blobUrl), 30000);
+                    showToast('Download iniciado: ' + fileName, 'success');
+                    return;
+                }
+
+                // Último fallback: URL assinada com indicação de download.
+                const { data: signedData, error: signedError } = await supabaseClient.storage
+                    .from(CLIENT_ENVIO_BUCKET)
+                    .createSignedUrl(path, 3600, { download: fileName });
+
+                if (signedError || !signedData?.signedUrl) {
+                    const detail = signedError?.message || downloadError?.message || 'não foi possível acessar o arquivo';
+                    const lower = String(detail).toLowerCase();
+                    if (lower.includes('object not found') || lower.includes('not found')) {
+                        throw new Error(
+                            `${detail}. O caminho ${path} não pôde ser lido no bucket envios-clientes. ` +
+                            `Verifique se o arquivo existe e execute a migração SQL de Storage disponível na aba Config. ` +
+                            `(caminho testado: ${path})`
+                        );
+                    }
+                    throw new Error(`${detail} (caminho testado: ${path})`);
+                }
+
+                const a = document.createElement('a');
+                a.href = signedData.signedUrl;
+                a.download = fileName;
+                a.rel = 'noopener noreferrer';
+                a.style.display = 'none';
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                showToast('Download iniciado: ' + fileName, 'success');
+            } catch (error) {
+                console.error('Erro ao baixar arquivo enviado pelo cliente:', {
+                    error,
+                    rawPath,
+                    path,
+                    fileName,
+                    clientId
+                });
+                showToast('Não foi possível baixar o arquivo: ' + (error?.message || 'erro desconhecido'), 'danger');
+            } finally {
+                if (btn) {
+                    btn.disabled = false;
+                    btn.innerHTML = oldHtml || '<i class="fas fa-download"></i><span>Baixar</span>';
+                }
+            }
+        };
+
         // ==================== CLIENT CRUD ====================
         window.openClientModal = function() {
             resetPaginaState();
@@ -6368,6 +6940,8 @@ CREATE POLICY "Acesso público via token" ON public.questionarios_ia
             document.getElementById('clientInfoUpCategoria').value = '';
             // Reset histórico de serviços
             _resetHistorico();
+            // Arquivos recebidos existem somente em clientes já cadastrados
+            resetClientEnviosPanel();
         };
 
         window.closeClientModal = function() {
@@ -6464,6 +7038,8 @@ CREATE POLICY "Acesso público via token" ON public.questionarios_ia
             await cliImgLoadForClient(data.id);
             // ── Histórico de Serviços ──
             _carregarHistoricoDoCliente(data);
+            // ── Arquivos recebidos pelo Portal ──
+            renderClientEnvios(data);
         };
 
         window.deleteClient = async function(id) {
