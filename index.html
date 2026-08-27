@@ -1601,7 +1601,7 @@ textarea:focus-visible {
 
 /* ===== NOVAS SESSÕES DA LANDPAGE ===== */
 .landpage-session-tabs {
-  display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:9px; margin:0 0 16px;
+  display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:9px; margin:0 0 16px;
 }
 .landpage-session-tab {
   display:flex; align-items:center; justify-content:center; gap:8px; min-height:46px;
@@ -1616,6 +1616,8 @@ textarea:focus-visible {
 .landpage-session-tab[data-session="eventos"].active { border-color:#fbbf24; background:rgba(251,191,36,.10); }
 .landpage-session-tab[data-session="ensaios"].active { border-color:#a78bfa; background:rgba(167,139,250,.12); }
 .landpage-session-tab[data-session="outros"].active { border-color:#94a3b8; background:rgba(148,163,184,.10); }
+.landpage-session-tab[data-session="adulto"].active { border-color:#fb7185; background:rgba(251,113,133,.12); }
+.landpage-session-tab[data-session="familia"].active { border-color:#34d399; background:rgba(52,211,153,.12); }
 .landpage-session-head { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-bottom:12px; }
 .landpage-session-title { display:flex; align-items:center; gap:9px; font-size:15px; font-weight:800; color:#fff; }
 .landpage-session-title .landpage-session-badge { font-size:10px; padding:4px 8px; }
@@ -2685,6 +2687,12 @@ ALTER TABLE public.clientes
                     <button type="button" class="landpage-session-tab" data-session="ensaios" onclick="landPageSetSession('ensaios')">
                         <i class="fas fa-camera-retro"></i> Ensaios
                     </button>
+                    <button type="button" class="landpage-session-tab" data-session="adulto" onclick="landPageSetSession('adulto')">
+                        <i class="fas fa-user"></i> Adulto
+                    </button>
+                    <button type="button" class="landpage-session-tab" data-session="familia" onclick="landPageSetSession('familia')">
+                        <i class="fas fa-people-group"></i> Família
+                    </button>
                     <button type="button" class="landpage-session-tab" data-session="outros" onclick="landPageSetSession('outros')">
                         <i class="fas fa-folder-open"></i> Outros
                     </button>
@@ -2708,7 +2716,7 @@ ALTER TABLE public.clientes
                 <div style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:10px;">
                     <div>
                         <h3 style="font-size:15px;color:#fff;">Total de imagens <span id="landpage-count" class="landpage-version">0</span></h3>
-                        <div class="landpage-help" style="margin-top:4px;">Organização: <code>infantil_menino_* </code>, <code>infantil_menina_* </code>, <code>eventos_* </code>, <code>ensaios_* </code>. Registros antigos sem prefixo ficam em <strong>Outros</strong>.</div>
+                        <div class="landpage-help" style="margin-top:4px;">Organização: <code>infantil_menino_* </code>, <code>infantil_menina_* </code>, <code>eventos_* </code>, <code>ensaios_* </code>, <code>adulto_* </code>, <code>familia_* </code>. Registros antigos sem prefixo ficam em <strong>Outros</strong>.</div>
                     </div>
                 </div>
                 <div class="landpage-sql">SESSÕES DA LANDPAGE
@@ -2716,6 +2724,8 @@ ALTER TABLE public.clientes
                 Infantil · Menina  → infantil_menina_&lt;tema&gt;
                 Últimos Eventos   → eventos_&lt;evento&gt;
                 Ensaios           → ensaios_&lt;ensaio&gt;
+                Adulto            → adulto_&lt;identificação&gt;
+                Família           → familia_&lt;identificação&gt;
                 Outros             → mantém o slot informado originalmente</div>
             </div>
         </div>
@@ -2733,6 +2743,8 @@ ALTER TABLE public.clientes
                     <option value="infantil_menina">Temas Infantis · Menina</option>
                     <option value="eventos">Últimos Eventos</option>
                     <option value="ensaios">Ensaios</option>
+                    <option value="adulto">Adulto</option>
+                    <option value="familia">Família</option>
                     <option value="outros">Outros / Slot legado</option>
                 </select>
                 <div id="landpageBatchCategoriaHelp" class="landpage-help" style="margin-top:6px;"></div>
@@ -2782,6 +2794,8 @@ ALTER TABLE public.clientes
                         <option value="infantil_menina">Temas Infantis · Menina</option>
                         <option value="eventos">Últimos Eventos</option>
                         <option value="ensaios">Ensaios</option>
+                        <option value="adulto">Adulto</option>
+                        <option value="familia">Família</option>
                         <option value="outros">Outros / Slot legado</option>
                     </select>
                     <div id="landpageCategoriaHelp" class="landpage-help" style="margin-top:6px;">O sistema criará automaticamente o prefixo <code>infantil_menino_</code> antes do tema informado.</div>
@@ -14987,6 +15001,14 @@ IDENTIDADE FÍSICA — LEIA DA FOTO E PRESERVE EXATAMENTE:
       label: 'Ensaios', prefix: 'ensaios_', icon: 'fa-camera-retro',
       help: 'Cadastre capas e fotos dos ensaios que serão apresentados nesta sessão.'
     },
+    adulto: {
+      label: 'Adulto', prefix: 'adulto_', icon: 'fa-user',
+      help: 'Cadastre aqui as fotos destinadas à sessão Adulto.'
+    },
+    familia: {
+      label: 'Família', prefix: 'familia_', icon: 'fa-people-group',
+      help: 'Cadastre aqui as fotos destinadas à sessão Família.'
+    },
     outros: {
       label: 'Outros', prefix: '', icon: 'fa-folder-open',
       help: 'Exibe slots antigos ou conteúdos que não pertencem às sessões principais.'
@@ -15056,6 +15078,8 @@ IDENTIDADE FÍSICA — LEIA DA FOTO E PRESERVE EXATAMENTE:
     if (field) {
       field.placeholder = session === 'eventos' ? 'Ex.: aniversario_joao, casamento, formatura'
         : session === 'ensaios' ? 'Ex.: gestante, familia, corporativo'
+        : session === 'adulto' ? 'Ex.: corporativo, feminino, masculino'
+        : session === 'familia' ? 'Ex.: familia_silva, familia_natal, pais_e_filhos'
         : session === 'infantil_menina' ? 'Ex.: princesa, jardim, bailarina'
         : session === 'infantil_menino' ? 'Ex.: safari, principe, fazendinha'
         : 'Ex.: hero_principal, banner_01';
