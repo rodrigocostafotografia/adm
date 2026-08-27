@@ -1634,31 +1634,6 @@ textarea:focus-visible {
 @media (max-width:900px){ .landpage-session-tabs{grid-template-columns:repeat(2,minmax(0,1fr));} }
 @media (max-width:520px){ .landpage-session-tabs{grid-template-columns:1fr;} }
 
-/* ===== ÁLBUNS DE ENSAIOS E EVENTOS ===== */
-.landpage-album-tools{display:none;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 14px;padding:12px;border-radius:12px;border:1px solid rgba(167,139,250,.22);background:rgba(167,139,250,.05)}
-.landpage-album-tools.show{display:flex}
-.landpage-album-select{min-width:260px;flex:1}
-.landpage-album-hint{color:var(--gray);font-size:11px;line-height:1.5;flex:1;min-width:240px}
-.landpage-album-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(255px,1fr));gap:14px}
-.landpage-album-card{position:relative;overflow:hidden;border:1px solid rgba(167,139,250,.25);border-radius:14px;background:rgba(10,10,15,.58);cursor:pointer;transition:.2s ease}
-.landpage-album-card:hover{transform:translateY(-2px);border-color:rgba(167,139,250,.6);box-shadow:0 15px 35px rgba(0,0,0,.24)}
-.landpage-album-cover{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;background:#090b11}
-.landpage-album-body{padding:13px}
-.landpage-album-title{font-size:15px;font-weight:800;color:#fff;line-height:1.35;word-break:break-word}
-.landpage-album-meta{margin-top:6px;color:var(--gray);font-size:11px;line-height:1.45}
-.landpage-album-actions{display:flex;gap:7px;margin-top:11px}
-.landpage-album-actions .btn{flex:1;justify-content:center}
-.landpage-album-back{display:none;margin-bottom:12px;align-items:center;gap:8px;flex-wrap:wrap}
-.landpage-album-back.show{display:flex}
-.landpage-album-back-title{font-size:15px;font-weight:800;color:#fff}
-.landpage-photo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
-.landpage-album-badge{display:inline-flex;align-items:center;gap:5px;padding:3px 8px;border-radius:20px;font-size:10px;font-weight:800;background:rgba(167,139,250,.12);color:#c4b5fd;border:1px solid rgba(167,139,250,.24);margin-left:6px}
-.landpage-album-field{display:none}
-.landpage-album-field.show{display:block}
-.landpage-batch-album-wrap{display:none}
-.landpage-batch-album-wrap.show{display:block}
-@media (max-width:680px){.landpage-album-tools{align-items:stretch}.landpage-album-select{min-width:0;width:100%}.landpage-photo-grid{grid-template-columns:1fr 1fr}.landpage-album-grid{grid-template-columns:1fr}}
-
 .landpage-sql {
   background:rgba(0,0,0,.45); border:1px solid rgba(0,217,255,.16); border-radius:10px; padding:13px;
   color:#a0e8ff; font:12px/1.55 Consolas,Monaco,monospace; overflow:auto; white-space:pre-wrap;
@@ -1678,6 +1653,23 @@ textarea:focus-visible {
 .landpage-batch-progress-bar { width:0; height:100%; background:linear-gradient(90deg,var(--primary),var(--secondary)); transition:width .2s; }
 .landpage-batch-actions { display:flex; gap:10px; justify-content:flex-end; flex-wrap:wrap; margin-top:16px; }
 .landpage-batch-note { margin-top:8px; color:var(--gray); font-size:11px; line-height:1.5; }
+.landpage-album-card { position:relative; overflow:hidden; border:1px solid rgba(251,191,36,.25); border-radius:14px; background:linear-gradient(145deg,rgba(20,18,10,.82),rgba(10,10,15,.72)); transition:.2s ease; }
+.landpage-album-card:hover { transform:translateY(-2px); border-color:rgba(251,191,36,.55); box-shadow:0 15px 36px rgba(0,0,0,.25); }
+.landpage-album-cover { width:100%; aspect-ratio:16/9; object-fit:cover; display:block; background:#08090d; }
+.landpage-album-body { padding:13px; }
+.landpage-album-title { color:#fff; font-size:16px; font-weight:800; line-height:1.25; }
+.landpage-album-meta { color:var(--gray); font-size:11px; margin-top:6px; line-height:1.45; }
+.landpage-album-actions { display:flex; gap:7px; margin-top:12px; }
+.landpage-album-actions .btn { flex:1; justify-content:center; }
+.landpage-album-toolbar { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:14px; flex-wrap:wrap; grid-column:1/-1; }
+.landpage-album-back { display:inline-flex; align-items:center; gap:7px; }
+.landpage-album-badge { display:inline-flex; align-items:center; gap:5px; padding:4px 9px; border-radius:20px; font-size:10px; font-weight:800; background:rgba(251,191,36,.11); border:1px solid rgba(251,191,36,.25); color:#fbbf24; margin-left:7px; }
+.landpage-legacy-divider { grid-column:1/-1; display:flex; align-items:center; gap:10px; margin-top:6px; color:#94a3b8; font-size:11px; font-weight:800; text-transform:uppercase; letter-spacing:.08em; }
+.landpage-legacy-divider:after { content:''; flex:1; height:1px; background:rgba(148,163,184,.14); }
+.landpage-album-field { display:none; }
+.landpage-album-field.visible { display:block; }
+@media (max-width:680px){ .landpage-album-toolbar{align-items:stretch;} .landpage-album-toolbar .btn{width:100%;justify-content:center;} }
+
 @media (max-width:680px){ .landpage-grid2{grid-template-columns:1fr;} .landpage-toolbar{align-items:stretch;} .landpage-toolbar-left{width:100%;} .landpage-toolbar-left .form-control{max-width:none !important;} }
 </style>
 
@@ -2693,7 +2685,7 @@ ALTER TABLE public.clientes
                                style="max-width:340px;" oninput="landPageRenderFiltered()">
                     </div>
                     <div class="landpage-help">
-                        As imagens continuam sendo salvas em <code>public.imagens_site</code>. Em <strong>Eventos</strong> e <strong>Ensaios</strong>, os álbuns são organizados pelo padrão interno do <code>slot_key</code>, sem exigir alteração na estrutura atual do banco.
+                        As imagens continuam sendo salvas em <code>public.imagens_site</code>. Ensaios e Eventos podem ser organizados em álbuns diretamente pelo <code>slot_key</code>, sem criar nova tabela; os registros antigos continuam compatíveis.
                     </div>
                 </div>
             </div>
@@ -2723,19 +2715,6 @@ ALTER TABLE public.clientes
                     </button>
                 </div>
 
-                <div id="landpageAlbumTools" class="landpage-album-tools">
-                    <select id="landpageAlbumSelect" class="form-control landpage-album-select" onchange="landPageSelectAlbum(this.value)">
-                        <option value="">Todos os álbuns</option>
-                    </select>
-                    <div class="landpage-album-hint"><i class="fas fa-folder-tree" style="color:#a78bfa;"></i> Em <strong>Eventos</strong> e <strong>Ensaios</strong>, cada nome de álbum reúne várias fotos. Selecione um álbum para abrir suas fotos ou use <strong>Nova foto / álbum</strong> ao enviar.</div>
-                    <button type="button" class="btn btn-primary btn-sm" onclick="landPageOpenModal()"><i class="fas fa-folder-plus"></i> Nova foto / álbum</button>
-                </div>
-
-                <div id="landpageAlbumBack" class="landpage-album-back">
-                    <button type="button" class="btn btn-secondary btn-sm" onclick="landPageBackToAlbums()"><i class="fas fa-arrow-left"></i> Voltar aos álbuns</button>
-                    <span class="landpage-album-back-title" id="landpageAlbumBackTitle"></span>
-                </div>
-
                 <div class="landpage-session-head">
                     <div class="landpage-session-title">
                         <span id="landpage-session-icon"><i class="fas fa-child"></i></span>
@@ -2754,18 +2733,17 @@ ALTER TABLE public.clientes
                 <div style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:10px;">
                     <div>
                         <h3 style="font-size:15px;color:#fff;">Total de imagens <span id="landpage-count" class="landpage-version">0</span></h3>
-                        <div class="landpage-help" style="margin-top:4px;">Organização: <code>infantil_menino_*</code>, <code>infantil_menina_*</code>, <code>eventos_*</code>, <code>ensaios_*</code>, <code>adulto_*</code>, <code>familia_*</code>. Em Eventos/Ensaios, o formato de álbum é <code>sessao_album__nome__foto__arquivo</code>. Registros antigos continuam compatíveis.</div>
+                        <div class="landpage-help" style="margin-top:4px;">Organização: <code>infantil_menino_* </code>, <code>infantil_menina_* </code>, <code>eventos_* </code>, <code>ensaios_* </code>, <code>adulto_* </code>, <code>familia_* </code>. Registros antigos sem prefixo ficam em <strong>Outros</strong>.</div>
                     </div>
                 </div>
                 <div class="landpage-sql">SESSÕES DA LANDPAGE
                 Infantil · Menino  → infantil_menino_&lt;tema&gt;
                 Infantil · Menina  → infantil_menina_&lt;tema&gt;
-                Últimos Eventos   → eventos_album__&lt;album&gt;__foto__&lt;foto&gt;
-                Ensaios           → ensaios_album__&lt;album&gt;__foto__&lt;foto&gt;
+                Últimos Eventos   → eventos_&lt;evento&gt; ou eventos_album_&lt;album&gt;__&lt;foto&gt;
+                Ensaios           → ensaios_&lt;ensaio&gt; ou ensaios_album_&lt;album&gt;__&lt;foto&gt;
                 Adulto            → adulto_&lt;identificação&gt;
                 Família           → familia_&lt;identificação&gt;
-                Outros             → mantém o slot informado originalmente
-                Registros antigos de Eventos/Ensaios sem álbum → continuam aparecendo como “Sem álbum”</div>
+                Outros             → mantém o slot informado originalmente</div>
             </div>
         </div>
 
@@ -2789,10 +2767,10 @@ ALTER TABLE public.clientes
                 <div id="landpageBatchCategoriaHelp" class="landpage-help" style="margin-top:6px;"></div>
             </div>
 
-            <div id="landpageBatchAlbumWrap" class="form-group landpage-batch-album-wrap">
-                <label class="form-label" for="landpageBatchAlbum"><i class="fas fa-folder-open" style="color:#a78bfa;"></i> Álbum *</label>
-                <input id="landpageBatchAlbum" class="form-control" maxlength="120" placeholder="Ex.: Casamento João e Maria, Ensaio Gestante, Formatura 2026">
-                <div class="landpage-help" style="margin-top:5px;">Todas as fotos escolhidas neste lote entrarão neste mesmo álbum.</div>
+            <div id="landpageBatchAlbumField" class="form-group landpage-album-field">
+                <label class="form-label" for="landpageBatchAlbum"><i class="fas fa-folder-open" style="color:#fbbf24;"></i> Nome do álbum *</label>
+                <input id="landpageBatchAlbum" class="form-control" maxlength="120" placeholder="Ex.: Casamento João e Maria">
+                <div class="landpage-help" style="margin-top:5px;">Todas as fotos selecionadas neste lote serão colocadas no mesmo álbum.</div>
             </div>
 
             <div class="form-group">
@@ -2807,7 +2785,7 @@ ALTER TABLE public.clientes
                 <div id="landpageBatchList" class="landpage-batch-list">
                     <div class="landpage-empty" style="padding:24px 10px;">Nenhuma foto selecionada.</div>
                 </div>
-                <div class="landpage-batch-note"><i class="fas fa-info-circle"></i> Cada foto será criada como um slot separado na sessão escolhida. A extensão não entra no nome do tema.</div>
+                <div class="landpage-batch-note"><i class="fas fa-info-circle"></i> Em Ensaios e Eventos, todas as fotos do lote usam o mesmo álbum informado acima. A extensão não entra no nome da foto.</div>
             </div>
 
             <div id="landpageBatchProgress" class="landpage-batch-progress">
@@ -2847,15 +2825,15 @@ ALTER TABLE public.clientes
                 </div>
 
                 <div id="landpageAlbumField" class="form-group landpage-album-field">
-                    <label class="form-label" for="landpageAlbum"><i class="fas fa-folder-open" style="color:#a78bfa;"></i> Álbum *</label>
-                    <input id="landpageAlbum" class="form-control" maxlength="120" placeholder="Ex.: Casamento João e Maria, Ensaio Gestante">
-                    <div class="landpage-help" style="margin-top:5px;">Use o mesmo nome para reunir várias fotos no mesmo álbum.</div>
+                    <label class="form-label" for="landpageAlbum"><i class="fas fa-folder-open" style="color:#fbbf24;"></i> Álbum</label>
+                    <input id="landpageAlbum" class="form-control" maxlength="120" placeholder="Ex.: Casamento João e Maria">
+                    <div class="landpage-help" style="margin-top:5px;">Use o mesmo nome para colocar várias fotos dentro do mesmo álbum. Em branco, a foto fica fora de álbum.</div>
                 </div>
 
                 <div class="form-group">
                     <label class="form-label" for="landpageSlotKey">Foto / identificação *</label>
-                    <input id="landpageSlotKey" class="form-control" required maxlength="120" placeholder="Ex.: ursinho, safari, principe, jardim">
-                    <div class="landpage-help" style="margin-top:5px;">Em Eventos/Ensaios, informe o nome da foto. O sistema acrescentará automaticamente a sessão e o álbum selecionados.</div>
+                    <input id="landpageSlotKey" class="form-control" required maxlength="120" placeholder="Ex.: entrada, noivos, decoracao, foto_01">
+                    <div class="landpage-help" style="margin-top:5px;">Para Ensaios e Eventos, o álbum é agrupado separadamente do nome da foto.</div>
                 </div>
 
                 <div class="form-group">
@@ -15032,7 +15010,7 @@ IDENTIDADE FÍSICA — LEIA DA FOTO E PRESERVE EXATAMENTE:
   let cache = [];
   let currentObjectUrl = null;
   let currentSession = 'infantil_menino';
-  let currentAlbum = '';
+  let currentAlbumKey = null;
   let landPageBatchFiles = [];
   let landPageBatchPreviewUrls = [];
 
@@ -15093,84 +15071,152 @@ IDENTIDADE FÍSICA — LEIA DA FOTO E PRESERVE EXATAMENTE:
     return cfg.prefix + stripped;
   }
 
-  const ALBUM_SEPARATOR = '__album__';
-  const PHOTO_SEPARATOR = '__foto__';
 
-  function isAlbumSession(session){
+  function supportsAlbums(session){
     return session === 'eventos' || session === 'ensaios';
   }
 
-  function buildAlbumSlotKey(session, album, photo){
+  function albumPrefix(session){
     const cfg = SESSION_CONFIG[session] || SESSION_CONFIG.outros;
-    const a = normSlot(album);
-    const f = normSlot(photo);
-    if (!cfg.prefix || !a || !f) return buildSlotKey(session, photo);
-    return cfg.prefix + 'album' + ALBUM_SEPARATOR + a + PHOTO_SEPARATOR + f;
+    return cfg.prefix ? cfg.prefix + 'album_' : '';
   }
 
-  function parseAlbumSlot(session, slot){
-    const display = getDisplaySlot(slot, session);
-    if (!isAlbumSession(session)) return { album:'', photo:display, isAlbum:false };
-    const marker = 'album' + ALBUM_SEPARATOR;
-    if (display.indexOf(marker) === 0) {
-      const rest = display.slice(marker.length);
-      const sep = rest.indexOf(PHOTO_SEPARATOR);
-      if (sep > 0) return { album:rest.slice(0, sep), photo:rest.slice(sep + PHOTO_SEPARATOR.length), isAlbum:true };
-    }
-    return { album:'', photo:display, isAlbum:false };
+  function buildAlbumSlotKey(session, albumName, photoName){
+    const album = normSlot(albumName);
+    const photo = normSlot(photoName);
+    if (!supportsAlbums(session) || !album || !photo) return '';
+    return albumPrefix(session) + album + '__' + photo;
   }
 
-  function albumDisplayName(raw){
-    return String(raw || '').replace(/_/g,' ').replace(/\s+/g,' ').trim() || 'Sem álbum';
+  function getAlbumKeyFromSlot(slot, session){
+    if (!supportsAlbums(session)) return null;
+    const prefix = albumPrefix(session);
+    const value = String(slot || '');
+    if (!value.startsWith(prefix)) return null;
+    const rest = value.slice(prefix.length);
+    const sep = rest.indexOf('__');
+    if (sep <= 0 || sep >= rest.length - 2) return null;
+    return rest.slice(0, sep);
   }
 
-  function photoDisplayName(raw){
-    return String(raw || '').replace(/_/g,' ').replace(/\s+/g,' ').trim() || 'Foto';
+  function getAlbumPhotoFromSlot(slot, session){
+    const key = getAlbumKeyFromSlot(slot, session);
+    if (!key) return getDisplaySlot(slot, session);
+    const rest = String(slot || '').slice(albumPrefix(session).length + key.length + 2);
+    return rest || 'foto';
   }
 
-  function getAlbumName(item){
-    const session = getSessionFromSlot(item?.slot_key);
-    if (!isAlbumSession(session)) return '';
-    return parseAlbumSlot(session, item.slot_key).album || '';
+  function albumDisplayName(key){
+    return String(key || '').replace(/_/g,' ').replace(/\s+/g,' ').trim()
+      .replace(/\b\w/g, c => c.toUpperCase()) || 'Álbum';
   }
 
-  function getPhotoName(item){
-    const session = getSessionFromSlot(item?.slot_key);
-    return isAlbumSession(session) ? parseAlbumSlot(session, item.slot_key).photo : getDisplaySlot(item?.slot_key, session);
+  function getAlbumItems(session, key){
+    return cache
+      .filter(item => getSessionFromSlot(item.slot_key) === session && getAlbumKeyFromSlot(item.slot_key, session) === key)
+      .sort((a,b) => new Date(a.created_at || 0) - new Date(b.created_at || 0));
   }
 
-  function refreshAlbumControls(){
-    const tools = $('landpageAlbumTools');
-    const back = $('landpageAlbumBack');
-    const select = $('landpageAlbumSelect');
-    const albumMode = isAlbumSession(currentSession);
-    if (tools) tools.classList.toggle('show', albumMode);
-    if (!albumMode) {
-      currentAlbum = '';
-      if (back) back.classList.remove('show');
-      return;
-    }
-    const sessionItems = cache.filter(x => getSessionFromSlot(x.slot_key) === currentSession);
-    const names = [...new Set(sessionItems.map(getAlbumName))].sort((a,b)=>albumDisplayName(a).localeCompare(albumDisplayName(b),'pt-BR'));
-    if (select) {
-      select.innerHTML = '<option value="">Todos os álbuns</option>' + names.map(a => '<option value="' + esc(a) + '">' + esc(albumDisplayName(a)) + '</option>').join('');
-      select.value = currentAlbum || '';
-    }
-    if (back) back.classList.toggle('show', !!currentAlbum);
-    const title = $('landpageAlbumBackTitle');
-    if (title) title.textContent = currentAlbum ? albumDisplayName(currentAlbum) : '';
+  function groupedAlbums(items, session, term){
+    const map = new Map();
+    items.forEach(item => {
+      const key = getAlbumKeyFromSlot(item.slot_key, session);
+      if (!key) return;
+      const albumName = albumDisplayName(key);
+      const hay = [albumName, key, item.slot_key, item.titulo, item.descricao_alt].map(v => String(v || '').toLowerCase()).join(' ');
+      let g = map.get(key);
+      if (!g) {
+        g = { key, name: albumName, items: [], matchesSelf: !term || hay.includes(term) };
+        map.set(key, g);
+      }
+      g.items.push(item);
+      if (term && hay.includes(term)) g.matchesSelf = true;
+    });
+    return Array.from(map.values()).filter(g => {
+      if (!term) return true;
+      if (g.matchesSelf) return true;
+      return g.items.some(item => [item.slot_key,item.titulo,item.descricao_alt,item.link_redirect]
+        .some(v => String(v || '').toLowerCase().includes(term)));
+    }).sort((a,b)=>a.name.localeCompare(b.name,'pt-BR'));
   }
 
-  window.landPageSelectAlbum = function(album){
-    currentAlbum = String(album || '');
-    refreshAlbumControls();
+  window.landPageBackFromAlbum = function(){
+    currentAlbumKey = null;
+    render();
+  };
+  window.landPageOpenAlbum = function(albumKey){
+    if (!supportsAlbums(currentSession) || !albumKey) return;
+    currentAlbumKey = albumKey;
     render();
   };
 
-  window.landPageBackToAlbums = function(){
-    currentAlbum = '';
-    refreshAlbumControls();
-    render();
+
+  window.landPageEditAlbum = async function(session, albumKey){
+    if (!supportsAlbums(session) || !albumKey) return;
+    const items = getAlbumItems(session, albumKey);
+    if (!items.length) return toast('Álbum não encontrado.', 'warning');
+    const currentName = albumDisplayName(albumKey);
+    const input = prompt('Digite o novo nome do álbum:', currentName);
+    if (input === null) return;
+    const newAlbum = normSlot(input);
+    if (!newAlbum) return toast('Informe um nome válido para o álbum.', 'warning');
+    if (newAlbum === albumKey) return toast('O nome do álbum não foi alterado.', 'info');
+
+    const client = getClient();
+    const currentAlbumPrefix = albumPrefix(session) + albumKey + '__';
+    const newAlbumPrefix = albumPrefix(session) + newAlbum + '__';
+    const allSessionSlots = new Set(cache.map(i => i.slot_key));
+    const targetSlots = items.map(item => {
+      const photo = getAlbumPhotoFromSlot(item.slot_key, session);
+      return newAlbumPrefix + normSlot(photo);
+    });
+    if (targetSlots.some(slot => allSessionSlots.has(slot))) {
+      return toast('Já existe um álbum com esse nome ou algum slot de destino está ocupado.', 'danger');
+    }
+
+    try {
+      toast('Renomeando álbum...', 'info');
+      for (let i=0;i<items.length;i++) {
+        const item = items[i];
+        const photo = getAlbumPhotoFromSlot(item.slot_key, session);
+        const nextSlot = newAlbumPrefix + normSlot(photo);
+        const { error } = await client.from(TABLE).update({ slot_key: nextSlot, updated_at:new Date().toISOString() }).eq('id', item.id);
+        if (error) throw error;
+      }
+      currentAlbumKey = newAlbum;
+      toast('Álbum renomeado com sucesso.', 'success');
+      await load();
+    } catch (error) {
+      console.error('[LandPage] album rename error:', error);
+      toast('Erro ao renomear o álbum: ' + (error?.message || error), 'danger');
+      await load();
+    }
+  };
+
+  window.landPageDeleteAlbum = async function(session, albumKey){
+    if (!supportsAlbums(session) || !albumKey) return;
+    const items = getAlbumItems(session, albumKey);
+    if (!items.length) return toast('Álbum não encontrado.', 'warning');
+    const name = albumDisplayName(albumKey);
+    const ok = confirm('Excluir o álbum "' + name + '"?\n\nIsso removerá as ' + items.length + ' foto(s) do álbum e também os respectivos arquivos do Storage.');
+    if (!ok) return;
+    try {
+      const client = getClient();
+      const ids = items.map(item => item.id);
+      const { error } = await client.from(TABLE).delete().in('id', ids);
+      if (error) throw error;
+      const paths = items.map(item => storagePathFromUrl(item.caminho_imagem)).filter(Boolean);
+      if (paths.length) {
+        const { error: storageError } = await client.storage.from(BUCKET).remove(paths);
+        if (storageError) console.warn('[LandPage] album storage cleanup:', storageError);
+      }
+      currentAlbumKey = null;
+      toast('Álbum excluído com sucesso.', 'success');
+      await load();
+    } catch (error) {
+      console.error('[LandPage] album delete error:', error);
+      toast('Erro ao excluir o álbum: ' + (error?.message || error), 'danger');
+    }
   };
 
   function updateSessionUI() {
@@ -15186,22 +15232,29 @@ IDENTIDADE FÍSICA — LEIA DA FOTO E PRESERVE EXATAMENTE:
     if (icon) icon.innerHTML = '<i class="fas ' + cfg.icon + '"></i>';
     const count = $('landpage-session-count');
     if (count) {
-      const n = cache.filter(item => getSessionFromSlot(item.slot_key) === currentSession).length;
-      count.textContent = n + (n === 1 ? ' imagem' : ' imagens');
+      const sessionItems = cache.filter(item => getSessionFromSlot(item.slot_key) === currentSession);
+      if (supportsAlbums(currentSession)) {
+        const albumCount = new Set(sessionItems.map(item => getAlbumKeyFromSlot(item.slot_key,currentSession)).filter(Boolean)).size;
+        const legacyCount = sessionItems.filter(item => !getAlbumKeyFromSlot(item.slot_key,currentSession)).length;
+        count.textContent = albumCount + (albumCount === 1 ? ' álbum' : ' álbuns') + ' · ' + legacyCount + (legacyCount === 1 ? ' foto sem álbum' : ' fotos sem álbum');
+      } else {
+        const n = sessionItems.length;
+        count.textContent = n + (n === 1 ? ' imagem' : ' imagens');
+      }
     }
   }
 
   window.landPageSetSession = function(session) {
     currentSession = SESSION_CONFIG[session] ? session : 'outros';
-    currentAlbum = '';
+    currentAlbumKey = null;
     updateSessionUI();
-    refreshAlbumControls();
     render();
   };
 
   window.landPageCategoriaChanged = function() {
     const session = $('landpageCategoria')?.value || 'outros';
     const cfg = SESSION_CONFIG[session] || SESSION_CONFIG.outros;
+    updateAlbumFieldVisibility(session);
     const help = $('landpageCategoriaHelp');
     if (help) {
       help.innerHTML = cfg.prefix
@@ -15218,11 +15271,6 @@ IDENTIDADE FÍSICA — LEIA DA FOTO E PRESERVE EXATAMENTE:
         : session === 'infantil_menino' ? 'Ex.: safari, principe, fazendinha'
         : 'Ex.: hero_principal, banner_01';
     }
-
-    const albumField = $('landpageAlbumField');
-    const albumInput = $('landpageAlbum');
-    if (albumField) albumField.classList.toggle('show', isAlbumSession(session));
-    if (albumInput) albumInput.required = isAlbumSession(session);
   };
 
   const $ = (id) => document.getElementById(id);
@@ -15332,15 +15380,24 @@ IDENTIDADE FÍSICA — LEIA DA FOTO E PRESERVE EXATAMENTE:
     return true;
   }
 
+  function updateAlbumFieldVisibility(session){
+    const visible = supportsAlbums(session);
+    const field = $('landpageAlbumField');
+    if (field) field.classList.toggle('visible', visible);
+    const input = $('landpageAlbum');
+    if (!visible && input) input.value = '';
+  }
+
   function resetModalFields(){
     $('landpageEditId').value = '';
     $('landpageEditVersion').value = '1';
     $('landpageCategoria').value = currentSession || 'infantil_menino';
+    $('landpageAlbum').value = '';
     $('landpageSlotKey').value = '';
-    if ($('landpageAlbum')) $('landpageAlbum').value = currentAlbum || '';
     $('landpageTitulo').value = '';
     $('landpageAlt').value = '';
     $('landpageRedirect').value = '';
+    updateAlbumFieldVisibility($('landpageCategoria').value);
     clearFileInput();
     resetPreview();
 
@@ -15362,17 +15419,17 @@ IDENTIDADE FÍSICA — LEIA DA FOTO E PRESERVE EXATAMENTE:
     const isEdit = !!item;
 
     const itemSession = item ? getSessionFromSlot(item.slot_key) : currentSession;
+    const itemAlbum = item ? getAlbumKeyFromSlot(item.slot_key, itemSession) : null;
     $('landpageEditId').value = item?.id || '';
     $('landpageEditVersion').value = item?.versao || 1;
     $('landpageCategoria').value = itemSession;
-    const itemAlbumData = item ? parseAlbumSlot(itemSession, item.slot_key) : {album:'', photo:''};
-    if ($('landpageAlbum')) $('landpageAlbum').value = itemAlbumData.album || '';
-    $('landpageSlotKey').value = item ? itemAlbumData.photo : '';
+    $('landpageAlbum').value = itemAlbum ? albumDisplayName(itemAlbum) : '';
+    $('landpageSlotKey').value = item ? (itemAlbum ? getAlbumPhotoFromSlot(item.slot_key,itemSession) : getDisplaySlot(item.slot_key, itemSession)) : '';
     $('landpageTitulo').value = item?.titulo || '';
     currentSession = itemSession;
     updateSessionUI();
-    refreshAlbumControls();
     landPageCategoriaChanged();
+    updateAlbumFieldVisibility(itemSession);
     $('landpageAlt').value = item?.descricao_alt || '';
     $('landpageRedirect').value = item?.link_redirect || '';
 
@@ -15443,6 +15500,7 @@ IDENTIDADE FÍSICA — LEIA DA FOTO E PRESERVE EXATAMENTE:
 
       const count = $('landpage-count');
       if (count) count.textContent = cache.length;
+      if (currentAlbumKey && supportsAlbums(currentSession) && getAlbumItems(currentSession,currentAlbumKey).length === 0) currentAlbumKey = null;
       updateSessionUI();
 
       render();
@@ -15465,113 +15523,128 @@ IDENTIDADE FÍSICA — LEIA DA FOTO E PRESERVE EXATAMENTE:
     if (!box) return;
 
     const term = ($('landpage-search')?.value || '').trim().toLowerCase();
-    const albumMode = isAlbumSession(currentSession);
-    refreshAlbumControls();
+    const sessionItems = cache.filter(item => getSessionFromSlot(item.slot_key) === currentSession);
 
-    let items = cache.filter(item => getSessionFromSlot(item.slot_key) === currentSession);
-
-    if (term) {
-      items = items.filter(item => [
-        item.slot_key,
-        getDisplaySlot(item.slot_key, currentSession),
-        getAlbumName(item),
-        getPhotoName(item),
-        item.titulo,
-        item.descricao_alt,
-        item.link_redirect
-      ].some(v => String(v || '').toLowerCase().includes(term)));
-    }
-
-    updateSessionUI();
-
-    if (albumMode && !currentAlbum) {
-      const groups = new Map();
-      items.forEach(item => {
-        const album = getAlbumName(item) || '';
-        if (!groups.has(album)) groups.set(album, []);
-        groups.get(album).push(item);
+    if (supportsAlbums(currentSession) && currentAlbumKey) {
+      const albumItems = getAlbumItems(currentSession, currentAlbumKey).filter(item => {
+        if (!term) return true;
+        return [item.slot_key,getAlbumPhotoFromSlot(item.slot_key,currentSession),item.titulo,item.descricao_alt,item.link_redirect]
+          .some(v => String(v || '').toLowerCase().includes(term));
       });
-      const ordered = [...groups.entries()].sort((a,b)=>albumDisplayName(a[0]).localeCompare(albumDisplayName(b[0]),'pt-BR'));
-      if (!ordered.length) {
-        box.innerHTML = '<div class="landpage-empty" style="grid-column:1/-1;">' +
-          '<i class="fas fa-folder-open" style="font-size:30px;margin-bottom:10px;"></i>' +
-          '<div>' + (term ? 'Nenhum álbum encontrado.' : 'Nenhum álbum cadastrado ainda.') + '</div>' +
-          '<div style="margin-top:7px;font-size:12px;">Crie um álbum enviando fotos e informando o mesmo nome de álbum.</div>' +
-          '</div>';
+      const albumName = albumDisplayName(currentAlbumKey);
+      if (!albumItems.length) {
+        box.innerHTML =
+          '<div class="landpage-album-toolbar">' +
+            '<button type="button" class="btn btn-secondary landpage-album-back" onclick="landPageBackFromAlbum()"><i class="fas fa-arrow-left"></i> Voltar aos álbuns</button>' +
+            '<div style="font-weight:800;color:#fff;"><i class="fas fa-folder-open" style="color:#fbbf24;"></i> ' + esc(albumName) + '</div>' +
+          '</div>' +
+          '<div class="landpage-empty" style="grid-column:1/-1;">Nenhuma foto encontrada neste álbum.</div>';
         return;
       }
-      box.className = 'landpage-album-grid';
-      box.innerHTML = ordered.map(([album, albumItems]) => {
-        const cover = albumItems.find(x => x.caminho_imagem)?.caminho_imagem || '';
-        const coverHtml = cover ? '<img class="landpage-album-cover" src="' + esc(cover) + '" alt="' + esc(albumDisplayName(album)) + '" loading="lazy">'
-          : '<div class="landpage-slot-placeholder"><i class="fas fa-folder-open" style="font-size:28px;"></i><span>Sem capa</span></div>';
-        const first = albumItems[0];
-        return '<article class="landpage-album-card" data-land-album="' + esc(album) + '">' +
-          coverHtml +
-          '<div class="landpage-album-body">' +
-            '<div class="landpage-album-title"><i class="fas fa-folder" style="color:#a78bfa;margin-right:6px;"></i>' + esc(albumDisplayName(album)) + '</div>' +
-            '<div class="landpage-album-meta">' + albumItems.length + (albumItems.length === 1 ? ' foto' : ' fotos') + (first?.updated_at ? ' · atualizado ' + esc(formatDate(first.updated_at)) : '') + '</div>' +
-            '<div class="landpage-album-actions">' +
-              '<button class="btn btn-sm btn-primary" type="button" data-land-open-album="' + esc(album) + '"><i class="fas fa-images"></i> Abrir álbum</button>' +
-            '</div>' +
+      box.innerHTML =
+        '<div class="landpage-album-toolbar">' +
+          '<button type="button" class="btn btn-secondary landpage-album-back" onclick="landPageBackFromAlbum()"><i class="fas fa-arrow-left"></i> Voltar aos álbuns</button>' +
+          '<div style="display:flex;align-items:center;flex-wrap:wrap;gap:6px;">' +
+            '<div style="font-weight:800;color:#fff;"><i class="fas fa-folder-open" style="color:#fbbf24;"></i> ' + esc(albumName) + '</div>' +
+            '<span class="landpage-album-badge"><i class="fas fa-images"></i> ' + albumItems.length + ' foto(s)</span>' +
           '</div>' +
-        '</article>';
-      }).join('');
+          '<div style="display:flex;gap:7px;">' +
+            '<button type="button" class="btn btn-sm btn-secondary" onclick="landPageEditAlbum(\'' + esc(currentSession) + '\',\'' + esc(currentAlbumKey) + '\')"><i class="fas fa-pen"></i> Editar álbum</button>' +
+            '<button type="button" class="btn btn-sm btn-danger" onclick="landPageDeleteAlbum(\'' + esc(currentSession) + '\',\'' + esc(currentAlbumKey) + '\')"><i class="fas fa-trash"></i> Excluir álbum</button>' +
+          '</div>' +
+        '</div>' +
+        albumItems.map(item => renderPhotoCard(item, currentSession)).join('');
+      updateSessionUI();
       return;
     }
 
-    box.className = albumMode ? 'landpage-photo-grid' : 'landpage-slots';
-
-    if (albumMode && currentAlbum) {
-      items = items.filter(item => getAlbumName(item) === currentAlbum);
-    }
-
-    if (!items.length) {
+    if (!sessionItems.length) {
       box.innerHTML =
         '<div class="landpage-empty" style="grid-column:1/-1;">' +
         '<i class="fas fa-images" style="font-size:30px;margin-bottom:10px;"></i>' +
-        '<div>' + (term ? 'Nenhuma foto encontrada.' : (currentAlbum ? 'Este álbum ainda não possui fotos.' : 'Nenhuma imagem cadastrada ainda.')) + '</div>' +
+        '<div>' + (term ? 'Nenhuma imagem encontrada.' : 'Nenhuma imagem cadastrada ainda.') + '</div>' +
         '</div>';
       return;
     }
 
-    box.innerHTML = items.map(item => {
-      const alt = item.descricao_alt || item.titulo || item.slot_key;
-      const album = getAlbumName(item);
-      const photo = getPhotoName(item);
-      const image = item.caminho_imagem
-        ? '<img class="landpage-slot-image" src="' + esc(item.caminho_imagem) + '" alt="' + esc(alt) + '" loading="lazy">'
-        : '<div class="landpage-slot-placeholder"><i class="fas fa-image" style="font-size:28px;"></i><span>Sem imagem</span></div>';
-      const link = item.link_redirect
-        ? '<a href="' + esc(item.link_redirect) + '" target="_blank" rel="noopener noreferrer" style="color:var(--primary);">abrir</a>'
-        : 'não definido';
-      return (
-        '<article class="landpage-slot-card">' +
-          image +
-          '<div class="landpage-slot-body">' +
-            '<div class="landpage-slot-key">' + esc(albumMode ? photoDisplayName(photo) : (getDisplaySlot(item.slot_key, currentSession) || item.slot_key)) +
-              (albumMode && album ? ' <span class="landpage-album-badge"><i class="fas fa-folder"></i>' + esc(albumDisplayName(album)) + '</span>' : '') +
-              ' <span class="landpage-version">v' + esc(item.versao || 1) + '</span>' +
+    if (supportsAlbums(currentSession)) {
+      const albums = groupedAlbums(sessionItems, currentSession, term);
+      const legacy = sessionItems.filter(item => !getAlbumKeyFromSlot(item.slot_key,currentSession) && (!term || [item.slot_key,item.titulo,item.descricao_alt,item.link_redirect].some(v => String(v||'').toLowerCase().includes(term))));
+      let html = '';
+      if (albums.length) {
+        html += albums.map(album => {
+          const cover = album.items[0];
+          const coverImage = cover?.caminho_imagem
+            ? '<img class="landpage-album-cover" src="' + esc(cover.caminho_imagem) + '" alt="' + esc(album.name) + '" loading="lazy">'
+            : '<div class="landpage-slot-placeholder"><i class="fas fa-folder-open" style="font-size:34px;color:#fbbf24;"></i><span>Álbum sem capa</span></div>';
+          return '<article class="landpage-album-card">' + coverImage +
+            '<div class="landpage-album-body">' +
+              '<div class="landpage-album-title"><i class="fas fa-folder-open" style="color:#fbbf24;margin-right:6px;"></i>' + esc(album.name) + '</div>' +
+              '<div class="landpage-album-meta">' + album.items.length + (album.items.length === 1 ? ' foto' : ' fotos') + ' · Capa: primeira foto do álbum</div>' +
+              '<div class="landpage-album-actions">' +
+                '<button type="button" class="btn btn-sm btn-primary" onclick="landPageOpenAlbum(\'' + esc(album.key) + '\')"><i class="fas fa-folder-open"></i> Abrir álbum</button>' +
+                '<button type="button" class="btn btn-sm btn-secondary" onclick="landPageEditAlbum(\'' + esc(currentSession) + '\',\'' + esc(album.key) + '\')"><i class="fas fa-pen"></i> Editar</button>' +
+                '<button type="button" class="btn btn-sm btn-danger" onclick="landPageDeleteAlbum(\'' + esc(currentSession) + '\',\'' + esc(album.key) + '\')"><i class="fas fa-trash"></i> Excluir</button>' +
+              '</div>' +
             '</div>' +
-            '<div class="landpage-slot-title">' + esc(item.titulo || (albumMode ? photoDisplayName(photo) : 'Sem título')) + '</div>' +
-            '<div class="landpage-slot-meta">' +
-              (albumMode ? 'Foto: ' + esc(photoDisplayName(photo)) + '<br>' : '') +
-              'ALT: ' + esc(item.descricao_alt || 'não informado') +
-              '<br>Link: ' + link +
-              '<br>Atualizado: ' + esc(formatDate(item.updated_at || item.created_at)) +
-            '</div>' +
-            '<div class="landpage-slot-actions">' +
-              '<button class="btn btn-sm btn-secondary" type="button" data-land-edit="' + esc(item.id) + '">' +
-                '<i class="fas fa-pen"></i> Editar' +
-              '</button>' +
-              '<button class="btn btn-sm btn-danger" type="button" data-land-delete="' + esc(item.id) + '">' +
-                '<i class="fas fa-trash"></i> Excluir' +
-              '</button>' +
-            '</div>' +
+          '</article>';
+        }).join('');
+      }
+      if (legacy.length) {
+        html += '<div class="landpage-legacy-divider"><span>Fotos sem álbum</span></div>' + legacy.map(item => renderPhotoCard(item,currentSession)).join('');
+      }
+      if (!html) {
+        html = '<div class="landpage-empty" style="grid-column:1/-1;"><i class="fas fa-folder-open" style="font-size:30px;margin-bottom:10px;"></i><div>Nenhum álbum ou foto encontrado.</div></div>';
+      }
+      box.innerHTML = html;
+      updateSessionUI();
+      return;
+    }
+
+    const items = sessionItems.filter(item => {
+      if (!term) return true;
+      return [item.slot_key,getDisplaySlot(item.slot_key,currentSession),item.titulo,item.descricao_alt,item.link_redirect]
+        .some(v => String(v || '').toLowerCase().includes(term));
+    });
+    if (!items.length) {
+      box.innerHTML = '<div class="landpage-empty" style="grid-column:1/-1;"><i class="fas fa-images" style="font-size:30px;margin-bottom:10px;"></i><div>Nenhuma imagem encontrada.</div></div>';
+      return;
+    }
+    box.innerHTML = items.map(item => renderPhotoCard(item,currentSession)).join('');
+  }
+
+  function renderPhotoCard(item, session){
+    const albumKey = getAlbumKeyFromSlot(item.slot_key, session);
+    const photoLabel = albumKey ? getAlbumPhotoFromSlot(item.slot_key, session) : getDisplaySlot(item.slot_key, session);
+    const alt = item.descricao_alt || item.titulo || item.slot_key;
+    const image = item.caminho_imagem
+      ? '<img class="landpage-slot-image" src="' + esc(item.caminho_imagem) + '" alt="' + esc(alt) + '" loading="lazy">'
+      : '<div class="landpage-slot-placeholder"><i class="fas fa-image" style="font-size:28px;"></i><span>Sem imagem</span></div>';
+    const link = item.link_redirect
+      ? '<a href="' + esc(item.link_redirect) + '" target="_blank" rel="noopener noreferrer" style="color:var(--primary);">abrir</a>'
+      : 'não definido';
+    return (
+      '<article class="landpage-slot-card">' +
+        image +
+        '<div class="landpage-slot-body">' +
+          '<div class="landpage-slot-key">' +
+            esc(photoLabel || item.slot_key) +
+            (albumKey ? ' <span class="landpage-album-badge"><i class="fas fa-folder-open"></i> ' + esc(albumDisplayName(albumKey)) + '</span>' : '') +
+            ' <span class="landpage-version">v' + esc(item.versao || 1) + '</span>' +
           '</div>' +
-        '</article>'
-      );
-    }).join('');
+          '<div class="landpage-slot-title">' + esc(item.titulo || 'Sem título') + '</div>' +
+          '<div class="landpage-slot-meta">' +
+            'ALT: ' + esc(item.descricao_alt || 'não informado') +
+            '<br>Link: ' + link +
+            '<br>Atualizado: ' + esc(formatDate(item.updated_at || item.created_at)) +
+          '</div>' +
+          '<div class="landpage-slot-actions">' +
+            '<button class="btn btn-sm btn-secondary" type="button" data-land-edit="' + esc(item.id) + '"><i class="fas fa-pen"></i> Editar</button>' +
+            '<button class="btn btn-sm btn-danger" type="button" data-land-delete="' + esc(item.id) + '"><i class="fas fa-trash"></i> Excluir</button>' +
+          '</div>' +
+        '</div>' +
+      '</article>'
+    );
   }
 
   function formatDate(value){
@@ -15678,21 +15751,21 @@ IDENTIDADE FÍSICA — LEIA DA FOTO E PRESERVE EXATAMENTE:
     const editId = ($('landpageEditId')?.value || '').trim();
     const selectedSession = $('landpageCategoria')?.value || currentSession || 'outros';
     const requestedInput = normSlot($('landpageSlotKey')?.value);
-    const albumInput = normSlot($('landpageAlbum')?.value || '');
-    const requestedSlot = isAlbumSession(selectedSession) ? buildAlbumSlotKey(selectedSession, albumInput, requestedInput) : buildSlotKey(selectedSession, requestedInput);
+    const albumInput = supportsAlbums(selectedSession) ? String($('landpageAlbum')?.value || '').trim() : '';
+    const requestedSlot = (supportsAlbums(selectedSession) && normSlot(albumInput))
+      ? buildAlbumSlotKey(selectedSession, albumInput, requestedInput)
+      : buildSlotKey(selectedSession, requestedInput);
 
     const file = $('landpageImageFile')?.files?.[0] || null;
 
-    if (!requestedInput || (isAlbumSession(selectedSession) && !albumInput)) {
-      toast(isAlbumSession(selectedSession) ? 'Informe o álbum e o nome da foto.' : 'Informe o slot da LandPage.', 'warning');
+    if (!requestedSlot) {
+      toast(supportsAlbums(selectedSession) && albumInput ? 'Informe a identificação da foto.' : 'Informe o tema / identificação da LandPage.', 'warning');
       $('landpageSlotKey')?.focus();
       return;
     }
 
     $('landpageSlotKey').value = requestedInput;
-    if ($('landpageAlbum')) $('landpageAlbum').value = albumInput;
     currentSession = selectedSession;
-    currentAlbum = isAlbumSession(selectedSession) ? albumInput : '';
 
     if (!editId && !file) {
       toast('Selecione uma imagem para cadastrar o slot.', 'warning');
@@ -15881,8 +15954,8 @@ IDENTIDADE FÍSICA — LEIA DA FOTO E PRESERVE EXATAMENTE:
     list.innerHTML = landPageBatchFiles.map((file, i) => {
       const rawName = batchFileBaseName(file) || 'imagem';
       const normalized = normSlot(rawName) || ('imagem_' + (i + 1));
-      const album = $('landpageBatchAlbum')?.value || '';
-      const slot = isAlbumSession(session) && normSlot(album) ? buildAlbumSlotKey(session, album, normalized) : buildSlotKey(session, normalized);
+      const album = supportsAlbums(session) ? normSlot($('landpageBatchAlbum')?.value || '') : '';
+      const slot = album ? buildAlbumSlotKey(session, album, normalized) : buildSlotKey(session, normalized);
       const preview = landPageBatchPreviewUrls[i] || '';
       const image = preview
         ? '<img class="landpage-batch-thumb" src="' + esc(preview) + '" alt="">'
@@ -15941,18 +16014,16 @@ IDENTIDADE FÍSICA — LEIA DA FOTO E PRESERVE EXATAMENTE:
   window.landPageBatchCategoriaChanged = function(){
     const session = $('landpageBatchCategoria')?.value || 'outros';
     const cfg = SESSION_CONFIG[session] || SESSION_CONFIG.outros;
+    const albumField = $('landpageBatchAlbumField');
+    if (albumField) albumField.classList.toggle('visible', supportsAlbums(session));
     const help = $('landpageBatchCategoriaHelp');
     if (help) {
-      help.innerHTML = cfg.prefix
-        ? (isAlbumSession(session)
-          ? 'Informe o nome do álbum e todas as fotos selecionadas serão agrupadas nele.'
-          : 'O sistema criará automaticamente o prefixo <code>' + esc(cfg.prefix) + '</code> e usará o nome de cada arquivo como tema.')
-        : 'O tema será salvo como informado pelo nome do arquivo, preservando compatibilidade com registros antigos.';
+      help.innerHTML = supportsAlbums(session)
+        ? 'Informe o nome do álbum acima e o sistema criará um slot por foto dentro dele.'
+        : (cfg.prefix
+          ? 'O sistema criará automaticamente o prefixo <code>' + esc(cfg.prefix) + '</code> e usará o nome de cada arquivo como tema.'
+          : 'O tema será salvo como informado pelo nome do arquivo, preservando compatibilidade com registros antigos.');
     }
-    const wrap = $('landpageBatchAlbumWrap');
-    const albumInput = $('landpageBatchAlbum');
-    if (wrap) wrap.classList.toggle('show', isAlbumSession(session));
-    if (albumInput) albumInput.required = isAlbumSession(session);
     landPageBatchRender();
   };
 
@@ -15964,7 +16035,7 @@ IDENTIDADE FÍSICA — LEIA DA FOTO E PRESERVE EXATAMENTE:
     landPageBatchClearPreviewUrls();
     landPageBatchFiles = [];
     if ($('landpageBatchCategoria')) $('landpageBatchCategoria').value = currentSession || 'infantil_menino';
-    if ($('landpageBatchAlbum')) $('landpageBatchAlbum').value = currentAlbum || '';
+    if ($('landpageBatchAlbum')) $('landpageBatchAlbum').value = '';
     landPageBatchCategoriaChanged();
     const progress = $('landpageBatchProgress');
     if (progress) progress.style.display = 'none';
@@ -15991,14 +16062,14 @@ IDENTIDADE FÍSICA — LEIA DA FOTO E PRESERVE EXATAMENTE:
   window.landPageBatchUpload = async function(){
     const btn = $('landpageBatchUploadBtn');
     const session = $('landpageBatchCategoria')?.value || currentSession || 'outros';
-    const albumInput = normSlot($('landpageBatchAlbum')?.value || '');
     const files = landPageBatchFiles.slice();
     if (!files.length) {
       toast('Selecione pelo menos uma foto para enviar em lote.', 'warning');
       return;
     }
-    if (isAlbumSession(session) && !albumInput) {
-      toast('Informe o nome do álbum antes de enviar o lote.', 'warning');
+    const batchAlbum = supportsAlbums(session) ? normSlot($('landpageBatchAlbum')?.value || '') : '';
+    if (supportsAlbums(session) && !batchAlbum) {
+      toast('Informe o nome do álbum para o lote.', 'warning');
       $('landpageBatchAlbum')?.focus();
       return;
     }
@@ -16014,14 +16085,16 @@ IDENTIDADE FÍSICA — LEIA DA FOTO E PRESERVE EXATAMENTE:
         const file = files[i];
         const rawName = batchFileBaseName(file) || ('imagem_' + (i + 1));
         const normalized = normSlot(rawName) || ('imagem_' + (i + 1));
-        const requestedSlot = isAlbumSession(session) ? buildAlbumSlotKey(session, albumInput, normalized) : buildSlotKey(session, normalized);
+        const requestedSlot = (supportsAlbums(session) && batchAlbum)
+          ? buildAlbumSlotKey(session, batchAlbum, normalized)
+          : buildSlotKey(session, normalized);
         const status = document.querySelector('[data-batch-status="' + i + '"]');
         const pct = Math.round((i / files.length) * 100);
         landPageBatchSetProgress(pct, 'Processando foto ' + (i + 1) + ' de ' + files.length + ': ' + file.name);
 
         if (usedSlots.has(requestedSlot) || batchSlots.has(requestedSlot)) {
           results.skip++;
-          if (status) { status.textContent = 'Ignorada — tema já existe'; status.className = 'landpage-batch-status skip'; }
+          if (status) { status.textContent = 'Ignorada — foto/slot já existe'; status.className = 'landpage-batch-status skip'; }
           continue;
         }
 
@@ -16110,18 +16183,6 @@ IDENTIDADE FÍSICA — LEIA DA FOTO E PRESERVE EXATAMENTE:
   }
 
   document.addEventListener('click', event => {
-    const openAlbum = event.target.closest('[data-land-open-album]');
-    if (openAlbum) {
-      landPageSelectAlbum(openAlbum.getAttribute('data-land-open-album') || '');
-      return;
-    }
-
-    const albumCard = event.target.closest('[data-land-album]');
-    if (albumCard && !event.target.closest('button')) {
-      landPageSelectAlbum(albumCard.getAttribute('data-land-album') || '');
-      return;
-    }
-
     const edit = event.target.closest('[data-land-edit]');
     if (edit) {
       const item = cache.find(x => x.id === edit.getAttribute('data-land-edit'));
@@ -16156,6 +16217,9 @@ IDENTIDADE FÍSICA — LEIA DA FOTO E PRESERVE EXATAMENTE:
         landPageBatchValidateFiles(event.target.files);
       });
     }
+
+    $('landpageBatchAlbum')?.addEventListener('input', () => landPageBatchRender());
+    $('landpageCategoria')?.addEventListener('change', () => updateAlbumFieldVisibility($('landpageCategoria').value));
 
     if (batchDrop) {
       batchDrop.addEventListener('click', () => batchInput?.click());
